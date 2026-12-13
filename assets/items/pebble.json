@@ -1,0 +1,7 @@
+{
+    "id": "pebble",
+    "name": "Pebble",
+    "icon": "res://assets/icons/pebble.png",
+    "mesh": "res://assets/mesh/items/pebble.glb",
+    "maxStack": 128
+}

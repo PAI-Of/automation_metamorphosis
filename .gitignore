@@ -1,3 +1,5 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+# sorry friends but lore has to be kept confidential.
+lore/ 

@@ -24,6 +24,10 @@ window/stretch/aspect="expand"
 
 project/assembly_name="Auto Morphosis"
 
+[global_group]
+
+player="The only player."
+
 [input]
 
 move_forward={
