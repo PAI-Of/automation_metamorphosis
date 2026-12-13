@@ -4,7 +4,3 @@
 
 [node name="Item" type="Node3D" unique_id=577014278]
 script = ExtResource("1_4gq7n")
-
-[node name="Ray" type="RayCast3D" parent="." unique_id=989009222]
-target_position = Vector3(0, -256, 0)
-debug_shape_custom_color = Color(0, 18.892157, 18.892157, 1)
