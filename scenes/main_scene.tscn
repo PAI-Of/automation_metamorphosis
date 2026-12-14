@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://cqjgk8un3w17o"]
+
+[ext_resource type="FontFile" uid="uid://cj38n8amnaj1v" path="res://assets/fonts/special_elite.ttf" id="1_w2twt"]
+[ext_resource type="Texture2D" uid="uid://cmwwubg2cb6lg" path="res://assets/interface/PlayButtonTexture.png" id="2_pw63i"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_und3l"]
+font = ExtResource("1_w2twt")
+font_size = 96
+font_color = Color(0, 0, 0, 1)
+
+[node name="MainScene" type="Control" unique_id=398190224]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="." unique_id=146189234]
+layout_mode = 0
+offset_right = 1150.0
+offset_bottom = 650.0
+color = Color(1, 0, 0, 0.36862746)
+
+[node name="Label" type="Label" parent="." unique_id=636034404]
+layout_mode = 0
+offset_left = 59.0
+offset_top = 55.0
+offset_right = 783.0
+offset_bottom = 252.0
+text = "Automation 
+Metamorphosis"
+label_settings = SubResource("LabelSettings_und3l")
+
+[node name="TextureButton" type="TextureButton" parent="." unique_id=1866195803]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.056
+anchor_top = 0.48000002
+anchor_right = 0.27400002
+anchor_bottom = 0.55600005
+offset_left = -0.51200104
+offset_top = -0.040008545
+offset_right = 0.35198975
+offset_bottom = -0.2880249
+texture_normal = ExtResource("2_pw63i")

@@ -7,15 +7,15 @@ using Godot;
 /*
 Inventory = Array of InventorySlot
 Exported Functions:
-- AddItem(string itemId, int count = 1)
+- AddItem(string ItemID, int count = 1)
 	- checks if it exists in the game
-- RemoveItem(string itemId, int count = 1)
-- GetItem(int slotIndex) / GetItemCount(string itemId)
+- RemoveItem(string ItemID, int count = 1)
+- GetItem(int slotIndex) / GetItemCount(string ItemID)
 - GetInventory() (full inventory snapshot for save system)
 - SetInventory(InventorySlot[] savedSlots) (restore inventory for save system)
 
 Internal Functions:
-- ItemExists(string itemId, out ItemFormat definition)
+- ItemExists(string ItemID, out ItemFormat definition)
 */
 
 public class ItemFormat
@@ -62,7 +62,7 @@ public class ItemFormat
 
 public class InventorySlot
 {
-	[JsonPropertyName("slot")]
+	[JsonPropertyName("Slot")]
 	public int Slot { get; set; }
 
 	[JsonPropertyName("item")]
@@ -93,8 +93,8 @@ public partial class Inventory : Node
 	[Export]
 	public int SlotCount { get; set; } = 9;
 
-	private InventorySlot[] _slots = Array.Empty<InventorySlot>();
-	private readonly Dictionary<string, ItemFormat> _itemCache = new();
+	private InventorySlot[] Slots = Array.Empty<InventorySlot>();
+	private readonly Dictionary<string, ItemFormat> ItemCache = new();
 
 	public override void _Ready()
 	{
@@ -103,34 +103,34 @@ public partial class Inventory : Node
 
 	private void EnsureInitialized()
 	{
-		if (_slots.Length == SlotCount && SlotCount > 0)
+		if (Slots.Length == SlotCount && SlotCount > 0)
 		{
 			return;
 		}
 
 		int size = Math.Max(1, SlotCount);
-		_slots = new InventorySlot[size];
+		Slots = new InventorySlot[size];
 		for (int i = 0; i < size; i++)
 		{
-			_slots[i] = new InventorySlot { Slot = i };
+			Slots[i] = new InventorySlot { Slot = i };
 		}
 	}
 
-	private bool ItemExists(string itemId, out ItemFormat definition)
+	private bool ItemExists(string ItemID, out ItemFormat definition)
 	{
 		definition = null;
-		if (string.IsNullOrWhiteSpace(itemId))
+		if (string.IsNullOrWhiteSpace(ItemID))
 		{
 			return false;
 		}
 
-		if (_itemCache.TryGetValue(itemId, out ItemFormat cached))
+		if (ItemCache.TryGetValue(ItemID, out ItemFormat cached))
 		{
 			definition = cached;
 			return true;
 		}
 
-		string path = $"res://assets/items/{itemId}.json";
+		string path = $"res://assets/items/{ItemID}.json";
 		if (!FileAccess.FileExists(path))
 		{
 			GD.PushWarning($"Item does not exist: {path}");
@@ -151,7 +151,7 @@ public partial class Inventory : Node
 
 		if (string.IsNullOrEmpty(parsed.Id) || parsed.Id == "null")
 		{
-			parsed.Id = itemId;
+			parsed.Id = ItemID;
 		}
 
 		if (parsed.MaxStack <= 0)
@@ -159,15 +159,15 @@ public partial class Inventory : Node
 			parsed.MaxStack = 1;
 		}
 
-		_itemCache[itemId] = parsed;
+		ItemCache[ItemID] = parsed;
 		definition = parsed;
 		return true;
 	}
 
-	public bool CanAddItem(string itemId, int count = 1)
+	public bool CanAddItem(string ItemID, int count = 1)
 	{
 		EnsureInitialized();
-		if (count <= 0 || !ItemExists(itemId, out ItemFormat def))
+		if (count <= 0 || !ItemExists(ItemID, out ItemFormat def))
 		{
 			return false;
 		}
@@ -175,16 +175,16 @@ public partial class Inventory : Node
 		int remaining = count;
 		int maxStack = Math.Max(1, def.MaxStack);
 
-		for (int i = 0; i < _slots.Length; i++)
+		for (int i = 0; i < Slots.Length; i++)
 		{
-			InventorySlot slot = _slots[i];
-			if (slot.IsEmpty)
+			InventorySlot Slot = Slots[i];
+			if (Slot.IsEmpty)
 			{
 				remaining -= maxStack;
 			}
-			else if (slot.Item.Id == def.Id && slot.Count < maxStack)
+			else if (Slot.Item.Id == def.Id && Slot.Count < maxStack)
 			{
-				remaining -= (maxStack - slot.Count);
+				remaining -= (maxStack - Slot.Count);
 			}
 
 			if (remaining <= 0)
@@ -196,15 +196,15 @@ public partial class Inventory : Node
 		return false;
 	}
 
-	public bool AddItem(string itemId, int count = 1)
+	public bool AddItem(string ItemID, int count = 1)
 	{
 		EnsureInitialized();
-		if (count <= 0 || !ItemExists(itemId, out ItemFormat def))
+		if (count <= 0 || !ItemExists(ItemID, out ItemFormat def))
 		{
 			return false;
 		}
 
-		if (!CanAddItem(itemId, count))
+		if (!CanAddItem(ItemID, count))
 		{
 			return false;
 		}
@@ -213,27 +213,27 @@ public partial class Inventory : Node
 		int maxStack = Math.Max(1, def.MaxStack);
 
 		// First pass: stack into existing matching slots
-		for (int i = 0; i < _slots.Length && remaining > 0; i++)
+		for (int i = 0; i < Slots.Length && remaining > 0; i++)
 		{
-			InventorySlot slot = _slots[i];
-			if (!slot.IsEmpty && slot.Item.Id == def.Id && slot.Count < maxStack)
+			InventorySlot Slot = Slots[i];
+			if (!Slot.IsEmpty && Slot.Item.Id == def.Id && Slot.Count < maxStack)
 			{
-				int space = maxStack - slot.Count;
+				int space = maxStack - Slot.Count;
 				int toAdd = Math.Min(space, remaining);
-				slot.Count += toAdd;
+				Slot.Count += toAdd;
 				remaining -= toAdd;
 			}
 		}
 
 		// Second pass: fill empty slots
-		for (int i = 0; i < _slots.Length && remaining > 0; i++)
+		for (int i = 0; i < Slots.Length && remaining > 0; i++)
 		{
-			InventorySlot slot = _slots[i];
-			if (slot.IsEmpty)
+			InventorySlot Slot = Slots[i];
+			if (Slot.IsEmpty)
 			{
 				int toAdd = Math.Min(maxStack, remaining);
-				slot.Item = def.Clone();
-				slot.Count = toAdd;
+				Slot.Item = def.Clone();
+				Slot.Count = toAdd;
 				remaining -= toAdd;
 			}
 		}
@@ -242,36 +242,36 @@ public partial class Inventory : Node
 		return true;
 	}
 
-	public bool RemoveItem(string itemId, int count = 1)
+	public bool RemoveItem(string ItemID, int count = 1)
 	{
 		EnsureInitialized();
-		if (count <= 0 || string.IsNullOrWhiteSpace(itemId))
+		if (count <= 0 || string.IsNullOrWhiteSpace(ItemID))
 		{
 			return false;
 		}
 
-		if (GetItemCount(itemId) < count)
+		if (GetItemCount(ItemID) < count)
 		{
 			return false;
 		}
 
 		int remaining = count;
-		for (int i = 0; i < _slots.Length && remaining > 0; i++)
+		for (int i = 0; i < Slots.Length && remaining > 0; i++)
 		{
-			InventorySlot slot = _slots[i];
-			if (slot.IsEmpty || slot.Item.Id != itemId)
+			InventorySlot Slot = Slots[i];
+			if (Slot.IsEmpty || Slot.Item.Id != ItemID)
 			{
 				continue;
 			}
 
-			int toRemove = Math.Min(slot.Count, remaining);
-			slot.Count -= toRemove;
+			int toRemove = Math.Min(Slot.Count, remaining);
+			Slot.Count -= toRemove;
 			remaining -= toRemove;
 
-			if (slot.Count <= 0)
+			if (Slot.Count <= 0)
 			{
-				slot.Item = null;
-				slot.Count = 0;
+				Slot.Item = null;
+				Slot.Count = 0;
 			}
 		}
 
@@ -282,22 +282,22 @@ public partial class Inventory : Node
 	public bool RemoveItemAt(int slotIndex, int count = 1)
 	{
 		EnsureInitialized();
-		if (count <= 0 || slotIndex < 0 || slotIndex >= _slots.Length)
+		if (count <= 0 || slotIndex < 0 || slotIndex >= Slots.Length)
 		{
 			return false;
 		}
 
-		InventorySlot slot = _slots[slotIndex];
-		if (slot.IsEmpty || slot.Count < count)
+		InventorySlot Slot = Slots[slotIndex];
+		if (Slot.IsEmpty || Slot.Count < count)
 		{
 			return false;
 		}
 
-		slot.Count -= count;
-		if (slot.Count <= 0)
+		Slot.Count -= count;
+		if (Slot.Count <= 0)
 		{
-			slot.Item = null;
-			slot.Count = 0;
+			Slot.Item = null;
+			Slot.Count = 0;
 		}
 
 		EmitSignal(SignalName.InventoryChanged);
@@ -307,29 +307,29 @@ public partial class Inventory : Node
 	public InventorySlot GetItem(int slotIndex)
 	{
 		EnsureInitialized();
-		if (slotIndex < 0 || slotIndex >= _slots.Length)
+		if (slotIndex < 0 || slotIndex >= Slots.Length)
 		{
 			return null;
 		}
 
-		return _slots[slotIndex].Clone();
+		return Slots[slotIndex].Clone();
 	}
 
-	public int GetItemCount(string itemId)
+	public int GetItemCount(string ItemID)
 	{
 		EnsureInitialized();
-		if (string.IsNullOrWhiteSpace(itemId))
+		if (string.IsNullOrWhiteSpace(ItemID))
 		{
 			return 0;
 		}
 
 		int total = 0;
-		for (int i = 0; i < _slots.Length; i++)
+		for (int i = 0; i < Slots.Length; i++)
 		{
-			InventorySlot slot = _slots[i];
-			if (!slot.IsEmpty && slot.Item.Id == itemId)
+			InventorySlot Slot = Slots[i];
+			if (!Slot.IsEmpty && Slot.Item.Id == ItemID)
 			{
-				total += slot.Count;
+				total += Slot.Count;
 			}
 		}
 
@@ -339,10 +339,10 @@ public partial class Inventory : Node
 	public InventorySlot[] GetInventory()
 	{
 		EnsureInitialized();
-		var copy = new InventorySlot[_slots.Length];
-		for (int i = 0; i < _slots.Length; i++)
+		var copy = new InventorySlot[Slots.Length];
+		for (int i = 0; i < Slots.Length; i++)
 		{
-			copy[i] = _slots[i].Clone();
+			copy[i] = Slots[i].Clone();
 		}
 		return copy;
 	}
@@ -351,9 +351,9 @@ public partial class Inventory : Node
 	{
 		EnsureInitialized();
 
-		for (int i = 0; i < _slots.Length; i++)
+		for (int i = 0; i < Slots.Length; i++)
 		{
-			_slots[i] = new InventorySlot { Slot = i };
+			Slots[i] = new InventorySlot { Slot = i };
 		}
 
 		if (savedSlots != null)
@@ -361,7 +361,7 @@ public partial class Inventory : Node
 			for (int i = 0; i < savedSlots.Length; i++)
 			{
 				InventorySlot saved = savedSlots[i];
-				if (saved == null || saved.Slot < 0 || saved.Slot >= _slots.Length)
+				if (saved == null || saved.Slot < 0 || saved.Slot >= Slots.Length)
 				{
 					continue;
 				}
@@ -382,7 +382,7 @@ public partial class Inventory : Node
 					itemData.IsBreakable = canonical.IsBreakable;
 				}
 
-				_slots[saved.Slot] = new InventorySlot
+				Slots[saved.Slot] = new InventorySlot
 				{
 					Slot = saved.Slot,
 					Item = itemData,

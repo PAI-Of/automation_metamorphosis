@@ -10,39 +10,30 @@ Interaction handler:
 */
 public partial class Interaction : Node
 {
-	[Export] public NodePath PickupRayPath { get; set; } = new NodePath("../Head/Camera/PickupRay");
-	[Export] public NodePath InventoryPath { get; set; } = new NodePath("../Inventory");
-	[Export] public NodePath PromptLabelPath { get; set; } = new NodePath("../HUD/InteractionPrompt");
+	public NodePath PickupRayPath = new NodePath("../Head/Camera/PickupRay");
+	public NodePath InventoryPath = new NodePath("../Inventory");
+	public NodePath PromptLabelPath = new NodePath("../HUD/InteractionPrompt");
 
-	private RayCast3D _pickupRay;
-	private Inventory _inventory;
-	private Label _promptLabel;
-	private Item _currentTarget;
+	// Imports
+	private RayCast3D PickupRay;
+	private Inventory InventorySystem;
+	private Label PromptLabel;
+	private Item CurrentTarget;
 
 	public override void _Ready()
 	{
-		_pickupRay = GetNodeOrNull<RayCast3D>(PickupRayPath);
-		_inventory = GetNodeOrNull<Inventory>(InventoryPath);
-		_promptLabel = GetNodeOrNull<Label>(PromptLabelPath);
+		PickupRay = GetNodeOrNull<RayCast3D>(PickupRayPath);
+		InventorySystem = GetNodeOrNull<Inventory>(InventoryPath);
+		PromptLabel = GetNodeOrNull<Label>(PromptLabelPath);
 
-		if (_pickupRay != null)
-		{
-			_pickupRay.Enabled = true;
-			_pickupRay.CollideWithAreas = true;
-		}
-		else
-		{
-			GD.PushWarning("Interaction: PickupRay not found.");
-		}
-
-		if (_inventory == null)
+		if (InventorySystem == null)
 		{
 			GD.PushWarning("Interaction: Inventory not found.");
 		}
 
-		if (_promptLabel != null)
+		if (PromptLabel != null)
 		{
-			_promptLabel.Visible = false;
+			PromptLabel.Visible = false;
 		}
 	}
 
@@ -58,21 +49,21 @@ public partial class Interaction : Node
 			return;
 		}
 
-		if (@event.IsActionPressed("interact") && _currentTarget != null && IsInstanceValid(_currentTarget))
+		if (@event.IsActionPressed("interact") && CurrentTarget != null && IsInstanceValid(CurrentTarget))
 		{
-			TryPickup(_currentTarget);
+			TryPickup(CurrentTarget);
 		}
 	}
 
 	private void UpdatePickupTarget()
 	{
-		if (_pickupRay == null || !_pickupRay.IsColliding())
+		if (PickupRay == null || !PickupRay.IsColliding())
 		{
 			ClearTarget();
 			return;
 		}
 
-		GodotObject collider = _pickupRay.GetCollider();
+		GodotObject collider = PickupRay.GetCollider();
 		Item targetItem = collider as Item;
 		if (targetItem == null && collider is Area3D area)
 		{
@@ -85,22 +76,22 @@ public partial class Interaction : Node
 			return;
 		}
 
-		_currentTarget = targetItem;
+		CurrentTarget = targetItem;
 		ItemFormat data = targetItem.GetItem();
 
-		if (_promptLabel != null)
+		if (PromptLabel != null)
 		{
 			string itemName = data?.Name;
-			_promptLabel.Text = !string.IsNullOrEmpty(itemName) && itemName != "null"
-				? $"Press [E] to pickup {itemName}"
-				: "Press [E] to pickup";
-			_promptLabel.Visible = true;
+			PromptLabel.Text = !string.IsNullOrEmpty(itemName) && itemName != "null"
+				? $"[E] {itemName}"
+				: "[E]";
+			PromptLabel.Visible = true;
 		}
 	}
 
 	private void TryPickup(Item targetItem)
 	{
-		if (_inventory == null)
+		if (InventorySystem == null)
 		{
 			return;
 		}
@@ -113,12 +104,12 @@ public partial class Interaction : Node
 			return;
 		}
 
-		if (!_inventory.CanAddItem(itemId))
+		if (!InventorySystem.CanAddItem(itemId))
 		{
-			if (_promptLabel != null)
+			if (PromptLabel != null)
 			{
-				_promptLabel.Text = "Inventory full";
-				_promptLabel.Visible = true;
+				PromptLabel.Text = "Inventory full";
+				PromptLabel.Visible = true;
 			}
 			return;
 		}
@@ -126,7 +117,7 @@ public partial class Interaction : Node
 		string pickedId = targetItem.Pickup();
 		if (!string.IsNullOrEmpty(pickedId))
 		{
-			_inventory.AddItem(pickedId);
+			InventorySystem.AddItem(pickedId);
 		}
 
 		ClearTarget();
@@ -134,10 +125,10 @@ public partial class Interaction : Node
 
 	private void ClearTarget()
 	{
-		_currentTarget = null;
-		if (_promptLabel != null)
+		CurrentTarget = null;
+		if (PromptLabel != null)
 		{
-			_promptLabel.Visible = false;
+			PromptLabel.Visible = false;
 		}
 	}
 }
