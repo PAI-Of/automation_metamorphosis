@@ -1,0 +1,248 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/player/InventoryUI.cs" id="1_invov"]
+[ext_resource type="PackedScene" path="res://scenes/inventory_slot.tscn" id="2_slot"]
+
+[node name="InventoryOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_invov")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RootPanel" type="PanelContainer" parent="CenterContainer"]
+layout_mode = 2
+
+[node name="OuterMargin" type="MarginContainer" parent="CenterContainer/RootPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="MainLayout" type="HBoxContainer" parent="CenterContainer/RootPanel/OuterMargin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="ArmorColumn" type="VBoxContainer" parent="CenterContainer/RootPanel/OuterMargin/MainLayout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ArmorHeader" type="Label" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ArmorColumn"]
+layout_mode = 2
+text = "Armor"
+horizontal_alignment = 1
+
+[node name="ArmorSlots" type="VBoxContainer" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ArmorColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Helmet" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ArmorColumn/ArmorSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Chestplate" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ArmorColumn/ArmorSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Leggings" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ArmorColumn/ArmorSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Boots" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ArmorColumn/ArmorSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="InventoryColumn" type="VBoxContainer" parent="CenterContainer/RootPanel/OuterMargin/MainLayout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InventoryHeader" type="Label" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn"]
+layout_mode = 2
+text = "Inventory"
+horizontal_alignment = 1
+
+[node name="SlotGrid" type="GridContainer" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 7
+
+[node name="Slot0" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot1" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot2" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot3" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot4" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot5" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot6" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot7" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot8" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot9" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot10" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot11" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot12" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot13" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot14" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot15" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot16" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot17" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot18" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot19" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot20" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot21" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot22" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot23" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot24" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot25" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot26" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot27" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot28" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot29" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot30" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot31" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot32" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot33" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot34" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot35" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot36" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot37" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot38" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot39" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot40" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot41" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/InventoryColumn/SlotGrid" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="ItemDescriptionPanel" type="PanelContainer" parent="CenterContainer/RootPanel/OuterMargin/MainLayout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 160)
+layout_mode = 2
+
+[node name="DescriptionMargin" type="MarginContainer" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ItemDescriptionPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="DescriptionColumn" type="VBoxContainer" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ItemDescriptionPanel/DescriptionMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DescriptionHeader" type="Label" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ItemDescriptionPanel/DescriptionMargin/DescriptionColumn"]
+layout_mode = 2
+text = "Item Details"
+
+[node name="NameLabel" type="Label" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ItemDescriptionPanel/DescriptionMargin/DescriptionColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DurabilityLabel" type="Label" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ItemDescriptionPanel/DescriptionMargin/DescriptionColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CategoryLabel" type="Label" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ItemDescriptionPanel/DescriptionMargin/DescriptionColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="QuantityLabel" type="Label" parent="CenterContainer/RootPanel/OuterMargin/MainLayout/ItemDescriptionPanel/DescriptionMargin/DescriptionColumn"]
+unique_name_in_owner = true
+layout_mode = 2

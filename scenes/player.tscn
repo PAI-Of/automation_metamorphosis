@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://qe4yirlacog4" path="res://src/player/Player.cs" id="1_3vyb7"]
 [ext_resource type="Script" uid="uid://d32fh4vqgt8v7" path="res://src/player/Inventory.cs" id="2_inv01"]
 [ext_resource type="Script" uid="uid://ftxo2luyonhk" path="res://src/player/Interaction.cs" id="3_int01"]
+[ext_resource type="PackedScene" path="res://scenes/inventory_overlay.tscn" id="4_dqkch"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
 
@@ -40,6 +41,7 @@ script = ExtResource("3_int01")
 [node name="HUD" type="CanvasLayer" parent="." unique_id=2070419273]
 
 [node name="InteractionPrompt" type="Label" parent="HUD" unique_id=1032472480]
+visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -54,3 +56,6 @@ grow_vertical = 2
 text = "Press [E] to pickup"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="InventoryOverlay" parent="." unique_id=2115662809 instance=ExtResource("4_dqkch")]
+visible = false
