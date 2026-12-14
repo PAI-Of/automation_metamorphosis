@@ -4,20 +4,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Godot;
 
-/*
-Inventory = Array of InventorySlot
-Exported Functions:
-- AddItem(string ItemID, int count = 1)
-	- checks if it exists in the game
-- RemoveItem(string ItemID, int count = 1)
-- GetItem(int slotIndex) / GetItemCount(string ItemID)
-- GetInventory() (full inventory snapshot for save system)
-- SetInventory(InventorySlot[] savedSlots) (restore inventory for save system)
-
-Internal Functions:
-- ItemExists(string ItemID, out ItemFormat definition)
-*/
-
 public class ItemFormat
 {
 	[JsonPropertyName("id")]
@@ -44,6 +30,16 @@ public class ItemFormat
 	[JsonPropertyName("isBreakable")]
 	public bool IsBreakable { get; set; }
 
+	[JsonPropertyName("armorSlot")]
+	public string ArmorSlot { get; set; } = string.Empty;
+
+	[JsonPropertyName("armorDefense")]
+	public int ArmorDefense { get; set; }
+
+	[JsonPropertyName("consumableRestore")]
+	public int ConsumableRestore { get; set; }
+
+	/* Creates and returns a deep copy of this item definition with all metadata fields preserved. */
 	public ItemFormat Clone()
 	{
 		return new ItemFormat
@@ -55,7 +51,10 @@ public class ItemFormat
 			Mesh = Mesh,
 			MaxStack = MaxStack,
 			Durability = Durability,
-			IsBreakable = IsBreakable
+			IsBreakable = IsBreakable,
+			ArmorSlot = ArmorSlot,
+			ArmorDefense = ArmorDefense,
+			ConsumableRestore = ConsumableRestore
 		};
 	}
 }
@@ -91,29 +90,58 @@ public partial class Inventory : Node
 	public delegate void InventoryChangedEventHandler();
 
 	[Export]
-	public int SlotCount { get; set; } = 9;
+	public int SlotCount { get; set; } = 42;
 
 	private InventorySlot[] Slots = Array.Empty<InventorySlot>();
+	private readonly Dictionary<string, InventorySlot> ArmorSlots = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, ItemFormat> ItemCache = new();
+	private static readonly string[] ArmorSlotNames = { "Helmet", "Chestplate", "Leggings", "Boots" };
 
 	public override void _Ready()
 	{
 		EnsureInitialized();
 	}
 
+	/* Ensures both the 42-slot main inventory array and the 4 armor slots are initialized before any read or write. */
 	private void EnsureInitialized()
 	{
-		if (Slots.Length == SlotCount && SlotCount > 0)
+		/* Initialize the main inventory slots if the array has not been created or its size changed. */
+		if (Slots.Length != SlotCount || SlotCount <= 0)
 		{
-			return;
+			int Size = Math.Max(1, SlotCount);
+			Slots = new InventorySlot[Size];
+			for (int Index = 0; Index < Size; Index++)
+			{
+				Slots[Index] = new InventorySlot { Slot = Index };
+			}
 		}
 
-		int size = Math.Max(1, SlotCount);
-		Slots = new InventorySlot[size];
-		for (int i = 0; i < size; i++)
+		/* Initialize any missing armor slot entries for Helmet, Chestplate, Leggings, and Boots. */
+		if (ArmorSlots.Count < ArmorSlotNames.Length)
 		{
-			Slots[i] = new InventorySlot { Slot = i };
+			for (int Index = 0; Index < ArmorSlotNames.Length; Index++)
+			{
+				string SlotName = ArmorSlotNames[Index];
+				/* Add an empty InventorySlot only if this armor slot key is not already present. */
+				if (!ArmorSlots.ContainsKey(SlotName))
+				{
+					ArmorSlots[SlotName] = new InventorySlot { Slot = Index };
+				}
+			}
 		}
+	}
+
+	/* Returns a cloned snapshot of the requested armor slot (Helmet, Chestplate, Leggings, or Boots), or null if invalid. */
+	public InventorySlot GetArmorSlot(string SlotName)
+	{
+		EnsureInitialized();
+		/* Reject empty or unknown armor slot names to avoid dictionary lookup errors. */
+		if (string.IsNullOrWhiteSpace(SlotName) || !ArmorSlots.TryGetValue(SlotName, out InventorySlot SlotData))
+		{
+			return null;
+		}
+
+		return SlotData.Clone();
 	}
 
 	private bool ItemExists(string ItemID, out ItemFormat definition)
@@ -380,6 +408,9 @@ public partial class Inventory : Node
 					itemData.Mesh = canonical.Mesh;
 					itemData.MaxStack = canonical.MaxStack;
 					itemData.IsBreakable = canonical.IsBreakable;
+					itemData.ArmorSlot = canonical.ArmorSlot;
+					itemData.ArmorDefense = canonical.ArmorDefense;
+					itemData.ConsumableRestore = canonical.ConsumableRestore;
 				}
 
 				Slots[saved.Slot] = new InventorySlot

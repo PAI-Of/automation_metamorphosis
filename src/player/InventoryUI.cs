@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using Godot;
 
-public partial class InventoryOverlay : Control
+public partial class InventoryUI : Control
 {
 	private static readonly string[] ArmorSlotNames = {"", "", "", ""};
 	private static readonly Color UnselectedRimColor = new Color(1f, 1f, 1f, 0.25f);
 
 	private static readonly Color SelectedRimColor = Colors.White; 
 
-	public NodePath InventoryPath = new NodePath("../../Inventory");
+	public NodePath InventoryPath = new NodePath("../Inventory");
 
 	private Inventory InventorySystem;
 	private readonly List<SlotWidget> MainSlots = new();
@@ -28,7 +28,7 @@ public partial class InventoryOverlay : Control
 		public InventorySlot Data;
 	}
 
-    public override void _Ready()
+	public override void _Ready()
 	{
 		BindSceneNodes();
 		Visible = false;
@@ -46,7 +46,7 @@ public partial class InventoryOverlay : Control
 		}
 	}
 
-    public override void _ExitTree()
+	public override void _ExitTree()
 	{
 		if (InventorySystem != null && IsInstanceValid(InventorySystem))
 			InventorySystem.InventoryChanged -= RefreshAllSlots;	
@@ -92,7 +92,7 @@ public partial class InventoryOverlay : Control
 	{
 		DescriptionPanel = GetNode<PanelContainer>("%ItemDescriptionPanel");
 		NameLabel = GetNode<Label>("%NameLabel");
-		DurabilityLabel = GetNode<Label>("%DurabilityLevel");
+		DurabilityLabel = GetNode<Label>("%DurabilityLabel");
 		CategoryLabel = GetNode<Label>("%CategoryLabel");
 		QuantityLabel = GetNode<Label>("%QuantityLabel");
 
@@ -169,10 +169,9 @@ public partial class InventoryOverlay : Control
 		for (int i = 0; i < MainSlots.Count; i++)
 			ApplySlotVisual(MainSlots[i], InventorySystem.GetItem(i), string.Empty);
 		
-		// next update
-		// foreach (string SlotName in ArmorSlotNames)
-		// 	if (ArmorSlots.TryGetValue(SlotName, out SlotWidget Widget))
-		// 		ApplySlotVisual(Widget, InventorySystem.GetArmorSlot(SlotName), SlotName);
+		foreach (string SlotName in ArmorSlotNames)
+			if (ArmorSlots.TryGetValue(SlotName, out SlotWidget Widget))
+				ApplySlotVisual(Widget, InventorySystem.GetArmorSlot(SlotName), SlotName);
 		
 		if (SelectedSlot != null)
 		{

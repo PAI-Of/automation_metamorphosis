@@ -14,6 +14,7 @@ public partial class Player : CharacterBody3D
 	private Node3D Head;
 	private CollisionShape3D Shape;
 	private CollisionShape3D CrouchShape;
+	private InventoryUI InventoryOverlay;
 
 	private float Pitch = 0.0f;
 	private bool IsCrouching = false; 
@@ -24,25 +25,37 @@ public partial class Player : CharacterBody3D
 		Head = GetNode<Node3D>("Head");
 		Shape = GetNode<CollisionShape3D>("Standing");
 		CrouchShape = GetNode<CollisionShape3D>("Crouching");
+		InventoryOverlay = GetNodeOrNull<InventoryUI>("InventoryOverlay");
 
 		CurrentHeadY = CAM_Y; // stand
 		Input.MouseMode = Input.MouseModeEnum.Captured;
 	}
 
-	public override void _Input(InputEvent @event)
+	/* Handles captured mouse look input for camera yaw and pitch rotation. */
+	public override void _Input(InputEvent Event)
 	{
-		if (@event is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)
+		/* Apply camera rotation only when mouse movement occurs while the cursor is captured. */
+		if (Event is InputEventMouseMotion Motion && Input.MouseMode == Input.MouseModeEnum.Captured)
 		{
-			RotateY(-motion.Relative.X * MOUSE_SENSITIVITY);
-			Pitch = Mathf.Clamp(Pitch - motion.Relative.Y * MOUSE_SENSITIVITY, -1.5f, 1.5f);
+			RotateY(-Motion.Relative.X * MOUSE_SENSITIVITY);
+			Pitch = Mathf.Clamp(Pitch - Motion.Relative.Y * MOUSE_SENSITIVITY, -1.5f, 1.5f);
 			Head.Rotation = new Vector3(Pitch, 0, 0);
 		}
+	}
 
-		if (@event.IsActionPressed("pause"))
+	/* Toggles mouse capture on pause only when no active UI overlay has already consumed the ESC key. */
+	public override void _UnhandledInput(InputEvent Event)
+	{
+		/* Switch between captured and visible mouse mode when pause is pressed without an open overlay. */
+		if (Event.IsActionPressed("pause"))
 		{
-			if (Input.MouseMode == Input.MouseModeEnum.Captured){
+			/* Release the mouse if currently captured, otherwise recapture it. */
+			if (Input.MouseMode == Input.MouseModeEnum.Captured)
+			{
 				Input.MouseMode = Input.MouseModeEnum.Visible;
-			} else {
+			}
+			else
+			{
 				Input.MouseMode = Input.MouseModeEnum.Captured;
 			}
 		}
@@ -53,7 +66,8 @@ public partial class Player : CharacterBody3D
 		float deltaTime = (float)delta;
 		Vector3 velocity = Velocity;
 
-		bool wantCrouch = Input.IsActionPressed("crouch");
+		bool canMove = (InventoryOverlay == null || !InventoryOverlay.Visible) && Input.MouseMode == Input.MouseModeEnum.Captured;
+		bool wantCrouch = canMove ? Input.IsActionPressed("crouch") : IsCrouching;
 
 		IsCrouching = wantCrouch;
 
@@ -76,16 +90,18 @@ public partial class Player : CharacterBody3D
 		if (!IsOnFloor())
 			velocity.Y -= (9.8f * 2) * deltaTime;
 
-		if (Input.IsActionJustPressed("jump") && IsOnFloor() && !IsCrouching)
+		if (canMove && Input.IsActionJustPressed("jump") && IsOnFloor() && !IsCrouching)
 			velocity.Y = JUMP_VELOCITY;
 
-		Vector2 InputDirection = Input.GetVector("move_left", "move_right", "move_forward", "move_backward");
+		Vector2 InputDirection = canMove
+			? Input.GetVector("move_left", "move_right", "move_forward", "move_backward")
+			: Vector2.Zero;
 		Vector3 Direction = (Transform.Basis * new Vector3(InputDirection.X, 0, InputDirection.Y)).Normalized();
 
 		float currentSpeed = WALK_SPEED; 
 		if (IsCrouching)
 			currentSpeed = CROUCH_SPEED;
-		else if (Input.IsActionPressed("sprint") && !IsCrouching)
+		else if (canMove && Input.IsActionPressed("sprint") && !IsCrouching)
 			currentSpeed = SPRINT_SPEED;
 		
 		if (Direction != Vector3.Zero)
