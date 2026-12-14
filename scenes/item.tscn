@@ -2,5 +2,12 @@
 
 [ext_resource type="Script" uid="uid://cq353p7o56apo" path="res://src/items/Item.cs" id="1_4gq7n"]
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_4gq7n"]
+
 [node name="Item" type="Node3D" unique_id=577014278]
 script = ExtResource("1_4gq7n")
+
+[node name="Interface" type="Area3D" parent="." unique_id=1307868683]
+
+[node name="Shape" type="CollisionShape3D" parent="Interface" unique_id=1670178948]
+shape = SubResource("BoxShape3D_4gq7n")

@@ -1,19 +1,34 @@
 using Godot;
-using System.Text.Json.Nodes;
+using System.Text.Json;
 
+/*
+- GetItem(); (no inputs)
+	- returns item metadata (ItemFormat, including Name/Id)
+- Pickup(); (no inputs)
+	- queue_free() and returns itemId
+*/
 public partial class Item : Node3D
 {
 	private const float RayStartHeight = 50f;
 	private const float RayLength = 100f;
 	private const int MaxGroundSnapAttempts = 5;
 
+	[Export] public string ItemId { get; set; } = string.Empty;
+
 	private Node3D MeshInstance;
+	private ItemFormat ItemData;
 	private bool PendingGroundSnap;
 	private int GroundSnapAttempts;
+	private bool IsPickedUp;
 
 	public override void _Ready()
 	{
 		SetPhysicsProcess(false);
+
+		if (!string.IsNullOrEmpty(ItemId) && ItemData == null)
+		{
+			SetItem(ItemId);
+		}
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -32,16 +47,17 @@ public partial class Item : Node3D
 		}
 	}
 
-	public void SetItem(string ItemName)
+	public void SetItem(string itemName)
 	{
-		string MeshPath = ReadItem(ItemName)[0];
-		if (string.IsNullOrEmpty(MeshPath))
+		ItemId = itemName;
+		ItemData = LoadItemData(itemName, out string meshPath);
+		if (string.IsNullOrEmpty(meshPath))
 		{
 			return;
 		}
 
-		PackedScene MeshScene = GD.Load<PackedScene>(MeshPath);
-		if (MeshScene == null)
+		PackedScene meshScene = GD.Load<PackedScene>(meshPath);
+		if (meshScene == null)
 		{
 			return;
 		}
@@ -51,7 +67,7 @@ public partial class Item : Node3D
 			MeshInstance.QueueFree();
 		}
 
-		MeshInstance = MeshScene.Instantiate<Node3D>();
+		MeshInstance = meshScene.Instantiate<Node3D>();
 		AddChild(MeshInstance);
 		MeshInstance.Position = Vector3.Zero;
 
@@ -66,6 +82,35 @@ public partial class Item : Node3D
 			PendingGroundSnap = false;
 			SetPhysicsProcess(false);
 		}
+	}
+
+	public ItemFormat GetItem()
+	{
+		if (ItemData != null)
+		{
+			return ItemData;
+		}
+
+		if (!string.IsNullOrEmpty(ItemId))
+		{
+			ItemData = LoadItemData(ItemId, out _);
+			return ItemData;
+		}
+
+		return null;
+	}
+
+	public string Pickup()
+	{
+		if (IsPickedUp)
+		{
+			return string.Empty;
+		}
+
+		IsPickedUp = true;
+		string id = ItemData?.Id ?? ItemId;
+		QueueFree();
+		return id;
 	}
 
 	private bool SnapToGround()
@@ -108,20 +153,27 @@ public partial class Item : Node3D
 		return false;
 	}
 
-	public string[] ReadItem(string ItemName)
+	private ItemFormat LoadItemData(string itemName, out string meshPath)
 	{
-		string Path = $"res://assets/items/{ItemName}.json";
-		using var File = FileAccess.Open(Path, FileAccess.ModeFlags.Read);
-		if (File == null)
+		meshPath = string.Empty;
+		string path = $"res://assets/items/{itemName}.json";
+		using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+		if (file == null)
 		{
-			GD.PushWarning($"Item definition not found: {Path}");
-			return [string.Empty];
+			GD.PushWarning($"Item definition not found: {path}");
+			return null;
 		}
 
-		JsonNode Data = JsonNode.Parse(File.GetAsText());
-		string Mesh = (string)Data?["mesh"] ?? string.Empty;
-
-		// for now just read and return mesh
-		return [Mesh];
+		string json = file.GetAsText();
+		ItemFormat data = JsonSerializer.Deserialize<ItemFormat>(json);
+		if (data != null)
+		{
+			if (string.IsNullOrEmpty(data.Id) || data.Id == "null")
+			{
+				data.Id = itemName;
+			}
+			meshPath = data.Mesh ?? string.Empty;
+		}
+		return data;
 	}
 }

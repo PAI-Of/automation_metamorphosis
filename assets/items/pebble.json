@@ -1,7 +1,10 @@
 {
     "id": "pebble",
     "name": "Pebble",
+    "category": "resources",
     "icon": "res://assets/icons/pebble.png",
     "mesh": "res://assets/mesh/items/pebble.glb",
-    "maxStack": 128
+    "maxStack": 128,
+    "durability": 0,
+    "isBreakable": false
 }
