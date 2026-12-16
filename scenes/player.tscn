@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://d32fh4vqgt8v7" path="res://src/player/Inventory.cs" id="2_inv01"]
 [ext_resource type="Script" uid="uid://ftxo2luyonhk" path="res://src/player/Interaction.cs" id="3_int01"]
 [ext_resource type="PackedScene" path="res://scenes/inventory_overlay.tscn" id="4_dqkch"]
+[ext_resource type="PackedScene" path="res://scenes/hotbar_ui.tscn" id="5_hotbar"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
 
@@ -56,6 +57,8 @@ grow_vertical = 2
 text = "Press [E] to pickup"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="HotbarUI" parent="HUD" instance=ExtResource("5_hotbar")]
 
 [node name="InventoryOverlay" parent="." unique_id=2115662809 instance=ExtResource("4_dqkch")]
 visible = false

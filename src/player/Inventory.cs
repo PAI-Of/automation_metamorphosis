@@ -90,55 +90,111 @@ public partial class Inventory : Node
 	[Signal]
 	public delegate void InventoryChangedEventHandler();
 
+	[Signal]
+	public delegate void HotbarSelectionChangedEventHandler();
+
 	[Export]
 	public int SlotCount { get; set; } = 42;
 
-	private const int HotbarSlotCount = 10;
-	private readonly int[] HotbarSlots = Enumerable.Repeat(-1, HotbarSlotCount).ToArray();
-	
-	public int GetHotbarSlot(int index)
-	{
-		if (index < 0 || index >= HotbarSlotCount)
-		{
-			return -1;
-		}
-
-		return HotbarSlots[index];
-	}
-
-	public bool SetHotbarSlot(int HotbarIndex, int InventoryIndex)
-	{
-		EnsureInitialized();
-
-		if (HotbarIndex < 0 || HotbarIndex >= HotbarSlotCount)
-			return false;
-
-		if (InventoryIndex < 0 || InventoryIndex >= Slots.Length)
-			return false;
-
-		if (Slots[InventoryIndex].IsEmpty)
-			return false;
-
-		HotbarSlots[HotbarIndex] = InventoryIndex;
-
-		EmitSignal(SignalName.InventoryChanged);
-		return true;
-	}
-
-	public void ClearHotbarSlot(int index)
-	{
-		if (index < 0 || index >= HotbarSlotCount)
-			return;
-
-		HotbarSlots[index] = -1;
-
-		EmitSignal(SignalName.InventoryChanged);
-	}
+	public const int HotbarSlotCount = 10;
+	private readonly InventorySlot[] HotbarSlots = CreateHotbarSlots();
 
 	private InventorySlot[] Slots = Array.Empty<InventorySlot>();
 	private readonly Dictionary<string, InventorySlot> ArmorSlots = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Dictionary<string, ItemFormat> ItemCache = new();
 	private static readonly string[] ArmorSlotNames = { "Helmet", "Chestplate", "Leggings", "Boots" };
+
+	/*========
+	HOTBAR
+	==========*/ 
+	public bool TransferToHotbar(int InventoryIndex, int HotbarIndex)
+	{
+		EnsureInitialized();
+		if (InventoryIndex < 0 || InventoryIndex >= Slots.Length)
+			return false;
+
+		if (HotbarIndex < 0 || HotbarIndex >= HotbarSlotCount)
+			return false;
+
+		InventorySlot Source = Slots[InventoryIndex];
+		InventorySlot Destination = HotbarSlots[HotbarIndex];
+
+		if (Source.IsEmpty)
+			return false;
+
+		(Source.Item, Destination.Item) = (Destination.Item, Source.Item);
+		(Source.Count, Destination.Count) = (Destination.Count, Source.Count);
+
+		
+
+		EmitSignal(SignalName.InventoryChanged);
+		return true;
+	}
+
+	private static InventorySlot[] CreateHotbarSlots()
+	{
+		InventorySlot[] Slots = new InventorySlot[HotbarSlotCount];
+
+		for (int i = 0; i < HotbarSlotCount; i++)
+		{
+			Slots[i] = new InventorySlot { Slot = i };
+		}
+
+		return Slots;
+	}
+
+	public InventorySlot GetHotbarItem(int index)
+	{
+		if (index < 0 || index >= HotbarSlotCount)
+			return null;
+
+		return HotbarSlots[index].Clone();
+	}
+
+	public int SelectedHotbarIndex { get; private set; } = 0;
+
+	public InventorySlot SelectedItem
+	{
+		get
+		{
+			EnsureInitialized();
+
+			InventorySlot Selected = HotbarSlots[SelectedHotbarIndex].Clone();
+
+			Selected.Slot = SelectedHotbarIndex;
+			
+			return Selected;
+		}
+	}
+
+	public void SelectHotbarSlot(int index)
+	{
+		EnsureInitialized();
+
+		if (index < 0 || index >= HotbarSlotCount)
+			return;
+
+		if (SelectedHotbarIndex == index)
+			return;
+
+		SelectedHotbarIndex = index;
+		EmitSignal(SignalName.HotbarSelectionChanged);
+	}
+
+	/* Moves the selected hotbar slot by delta, wrapping around HotbarSlotCount. */
+	public void CycleHotbarSlot(int delta)
+	{
+		EnsureInitialized();
+
+		if (delta == 0)
+			return;
+
+		int nextIndex = ((SelectedHotbarIndex + delta) % HotbarSlotCount + HotbarSlotCount) % HotbarSlotCount;
+		SelectHotbarSlot(nextIndex);
+	}
+
+
+	// idk
 
 	public override void _Ready()
 	{

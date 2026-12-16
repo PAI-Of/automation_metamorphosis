@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/player/HotbarUI.cs" id="1_hotbar"]
+[ext_resource type="PackedScene" path="res://scenes/inventory_slot.tscn" id="2_slot"]
+
+[node name="HotbarUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hotbar")
+
+[node name="BottomCenter" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -350.0
+offset_top = -114.0
+offset_right = 350.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SelectedItemLabel" type="Label" parent="BottomCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 1
+
+[node name="HotbarPanel" type="PanelContainer" parent="BottomCenter"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="HotbarMargin" type="MarginContainer" parent="BottomCenter/HotbarPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="HotbarSlots" type="HBoxContainer" parent="BottomCenter/HotbarPanel/HotbarMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Slot1" parent="BottomCenter/HotbarPanel/HotbarMargin/HotbarSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot2" parent="BottomCenter/HotbarPanel/HotbarMargin/HotbarSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot3" parent="BottomCenter/HotbarPanel/HotbarMargin/HotbarSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot4" parent="BottomCenter/HotbarPanel/HotbarMargin/HotbarSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot5" parent="BottomCenter/HotbarPanel/HotbarMargin/HotbarSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot6" parent="BottomCenter/HotbarPanel/HotbarMargin/HotbarSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot7" parent="BottomCenter/HotbarPanel/HotbarMargin/HotbarSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot8" parent="BottomCenter/HotbarPanel/HotbarMargin/HotbarSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot9" parent="BottomCenter/HotbarPanel/HotbarMargin/HotbarSlots" instance=ExtResource("2_slot")]
+layout_mode = 2
+
+[node name="Slot10" parent="BottomCenter/HotbarPanel/HotbarMargin/HotbarSlots" instance=ExtResource("2_slot")]
+layout_mode = 2

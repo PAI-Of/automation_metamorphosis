@@ -20,6 +20,8 @@ public partial class InventoryUI : Control
 	private Label NameLabel, DurabilityLabel, CategoryLabel, QuantityLabel;
 
 	private readonly List<SlotWidget> HotbarSlots = new();
+	private int PendingHotbarInventoryIndex = -1;
+
 
 	private sealed class SlotWidget
 	{
@@ -130,10 +132,41 @@ public partial class InventoryUI : Control
 	{
 		if (!Visible || Event is not InputEventMouseButton MouseEvent)
 			return;
-		
-		if (MouseEvent.Pressed && MouseEvent.ButtonIndex == MouseButton.Left)
+
+		if (!MouseEvent.Pressed)
+			return;
+
+		if (MouseEvent.ButtonIndex != MouseButton.Left)
+			return;
+
+		if (MainSlots.Contains(Widget))
 		{
 			SelectSlot(Widget);
+			PendingHotbarInventoryIndex = Widget.Data != null && !Widget.Data.IsEmpty
+				? Widget.Data.Slot
+				: -1;
+
+			AcceptEvent();
+			return;
+		}
+		if (HotbarSlots.Contains(Widget))
+		{
+			int HotbarIndex = HotbarSlots.IndexOf(Widget);
+			
+			if (PendingHotbarInventoryIndex >= 0)
+			{
+				if (InventorySystem.TransferToHotbar(PendingHotbarInventoryIndex, HotbarIndex))
+				{
+					PendingHotbarInventoryIndex = -1;
+					RefreshAllSlots();
+				}
+			}
+			
+			else
+			{
+				InventorySystem.SelectHotbarSlot(HotbarIndex);
+			}
+
 			AcceptEvent();
 		}
 	}
@@ -194,11 +227,7 @@ public partial class InventoryUI : Control
 
 		for (int i = 0; i < HotbarSlots.Count; i++)
 		{
-			int InventoryIndex = InventorySystem.GetHotbarSlot(i);
-
-			InventorySlot Data = InventoryIndex >= 0 
-				? InventorySystem.GetItem(InventoryIndex) 
-				: null;
+			InventorySlot Data = InventorySystem.GetHotbarItem(i);
 
 			ApplySlotVisual(HotbarSlots[i], Data, string.Empty);
 		}
