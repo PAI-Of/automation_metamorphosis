@@ -6,5 +6,8 @@
     "mesh": "res://assets/mesh/items/pebble.glb",
     "maxStack": 128,
     "durability": 0,
-    "isBreakable": false
+    "isBreakable": false, 
+    "nutrition": null,
+    "effects": null,
+    "defense": null
 }

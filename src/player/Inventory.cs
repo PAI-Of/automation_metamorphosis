@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Godot;
@@ -91,6 +92,48 @@ public partial class Inventory : Node
 
 	[Export]
 	public int SlotCount { get; set; } = 42;
+
+	private const int HotbarSlotCount = 10;
+	private readonly int[] HotbarSlots = Enumerable.Repeat(-1, HotbarSlotCount).ToArray();
+	
+	public int GetHotbarSlot(int index)
+	{
+		if (index < 0 || index >= HotbarSlotCount)
+		{
+			return -1;
+		}
+
+		return HotbarSlots[index];
+	}
+
+	public bool SetHotbarSlot(int HotbarIndex, int InventoryIndex)
+	{
+		EnsureInitialized();
+
+		if (HotbarIndex < 0 || HotbarIndex >= HotbarSlotCount)
+			return false;
+
+		if (InventoryIndex < 0 || InventoryIndex >= Slots.Length)
+			return false;
+
+		if (Slots[InventoryIndex].IsEmpty)
+			return false;
+
+		HotbarSlots[HotbarIndex] = InventoryIndex;
+
+		EmitSignal(SignalName.InventoryChanged);
+		return true;
+	}
+
+	public void ClearHotbarSlot(int index)
+	{
+		if (index < 0 || index >= HotbarSlotCount)
+			return;
+
+		HotbarSlots[index] = -1;
+
+		EmitSignal(SignalName.InventoryChanged);
+	}
 
 	private InventorySlot[] Slots = Array.Empty<InventorySlot>();
 	private readonly Dictionary<string, InventorySlot> ArmorSlots = new(StringComparer.OrdinalIgnoreCase);

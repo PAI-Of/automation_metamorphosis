@@ -19,6 +19,8 @@ public partial class InventoryUI : Control
 	private PanelContainer DescriptionPanel;
 	private Label NameLabel, DurabilityLabel, CategoryLabel, QuantityLabel;
 
+	private readonly List<SlotWidget> HotbarSlots = new();
+
 	private sealed class SlotWidget
 	{
 		public TextureRect Slot; 
@@ -103,6 +105,10 @@ public partial class InventoryUI : Control
 		foreach (Node Child in GetNode("%SlotGrid").GetChildren())
 			if (Child is PanelContainer Panel)
 				MainSlots.Add(BindSlot(Panel));
+
+		foreach (Node Child in GetNode("%HotbarSlots").GetChildren())
+			if (Child is PanelContainer Panel)
+				HotbarSlots.Add(BindSlot(Panel));
 	}
 	private SlotWidget BindSlot(PanelContainer Panel)
 	{
@@ -159,6 +165,11 @@ public partial class InventoryUI : Control
 
 		foreach (SlotWidget Widget in ArmorSlots.Values)
 			Widget.Rim.Modulate = Widget == SelectedSlot ? SelectedRimColor : UnselectedRimColor;
+
+		foreach (SlotWidget Widget in HotbarSlots)
+			Widget.Rim.Modulate = Widget == SelectedSlot 
+				? SelectedRimColor
+				: UnselectedRimColor;
 	}
 
 	private void RefreshAllSlots()
@@ -180,6 +191,18 @@ public partial class InventoryUI : Control
 			else 
 				ShowItemDescription(SelectedSlot.Data);
 		}
+
+		for (int i = 0; i < HotbarSlots.Count; i++)
+		{
+			int InventoryIndex = InventorySystem.GetHotbarSlot(i);
+
+			InventorySlot Data = InventoryIndex >= 0 
+				? InventorySystem.GetItem(InventoryIndex) 
+				: null;
+
+			ApplySlotVisual(HotbarSlots[i], Data, string.Empty);
+		}
+
 	}
 
 	private void ApplySlotVisual(SlotWidget Widget, InventorySlot Data, string EmptyFallback)
