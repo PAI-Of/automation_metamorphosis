@@ -19,6 +19,7 @@ public partial class SurvivalHud : Control
 
 		HealthImage = GetNode<TextureRect>("Healthbar");
 		StaminaBar = GetNode<TextureProgressBar>("Stamina");
+		HungerBar = GetNode<TextureProgressBar>("Hunger");
 		ToxicityImage = GetNode<TextureRect>("Toxicity");
 
 		string[] HealthbarNames = { "lowest", "low", "median", "enough", "full" };
@@ -52,7 +53,7 @@ public partial class SurvivalHud : Control
 	{
 		float health = Mathf.Clamp(SurvivalSystem.GetHealth(), 0f, 100f);
 		float stamina = Mathf.Clamp(SurvivalSystem.GetStamina(), 0, 100);
-		float hunger = Mathf.Clamp(SurvivalSystem.GetHungerLevel(), 0, 100);
+		float hunger = Mathf.Clamp(SurvivalSystem.GetHungerLevel(), 0f, 100f);
 		int toxicity = SurvivalSystem.GetToxicity();
 
 		HealthImage.Texture = HealthTextures[

@@ -24,7 +24,7 @@ public partial class SurvivalSystem : Node
 {
 	private float Health = 100.0f;
 	private float Stamina = 100;
-	private int HungerLevel = 0;
+	private float HungerLevel = 100f;
 	private int Toxicity = 0;
 	private float ToxicityDamage = 0f;
 	private float MinimumHealthReserved = 1f;
@@ -40,7 +40,7 @@ public partial class SurvivalSystem : Node
 		return Stamina;
 	}
 
-	public int GetHungerLevel()
+	public float GetHungerLevel()
 	{
 		return HungerLevel;
 	}
@@ -78,7 +78,14 @@ public partial class SurvivalSystem : Node
 
 	public void RestoreStamina(float delta)
 	{
-		Stamina = Mathf.MoveToward(Stamina, 100f, 10f * delta);
+		if (HungerLevel > 0f && Stamina < 100f)
+		{
+			float restored = Mathf.Min(10f * delta, 100f - Stamina);
+			float hungerCost = restored / 5f;
+
+			Stamina += restored;
+			HungerLevel = Mathf.Max(0f, HungerLevel - hungerCost);
+		}
 	}
 
 	public void GiveToxicity(int level)
@@ -93,7 +100,7 @@ public partial class SurvivalSystem : Node
 		*/
 	}
 
-	public (float Health, float Stamina, int HungerLevel, int Toxicity) GetPlayerStats()
+	public (float Health, float Stamina, float HungerLevel, int Toxicity) GetPlayerStats()
 	{
 		return (Health, Stamina, HungerLevel, Toxicity);
 	}
