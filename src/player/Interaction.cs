@@ -12,11 +12,13 @@ public partial class Interaction : Node
 {
 	public NodePath PickupRayPath = new NodePath("../Head/Camera/PickupRay");
 	public NodePath InventoryPath = new NodePath("../Inventory");
+	public NodePath SurvivalSystemPath = new NodePath("../SurvivalSystem");
 	public NodePath PromptLabelPath = new NodePath("../HUD/InteractionPrompt");
 
 	// Imports
 	private RayCast3D PickupRay;
 	private Inventory InventorySystem;
+	private SurvivalSystem SurvivalSystem;
 	private Label PromptLabel;
 	private Item CurrentTarget;
 
@@ -24,6 +26,7 @@ public partial class Interaction : Node
 	{
 		PickupRay = GetNodeOrNull<RayCast3D>(PickupRayPath);
 		InventorySystem = GetNodeOrNull<Inventory>(InventoryPath);
+		SurvivalSystem = GetNodeOrNull<SurvivalSystem>(SurvivalSystemPath);
 		PromptLabel = GetNodeOrNull<Label>(PromptLabelPath);
 
 		if (InventorySystem == null)
@@ -52,6 +55,11 @@ public partial class Interaction : Node
 		if (@event.IsActionPressed("interact") && CurrentTarget != null && IsInstanceValid(CurrentTarget))
 		{
 			TryPickup(CurrentTarget);
+		}
+
+		if (@event.IsActionPressed("consume"))
+		{
+			TryEating();
 		}
 	}
 
@@ -142,6 +150,13 @@ public partial class Interaction : Node
 
 	private void TryEating()
 	{
-		
+		InventorySlot SelectedSlot = InventorySystem.GetSelectedItem();
+		ItemFormat item = SelectedSlot.Item;
+
+		if (item.Category == "food")
+		{
+			SurvivalSystem.AddNutrition((int)item.Nutrition);
+			InventorySystem.RemoveItem(item.Id, 1);
+		}
 	}
 }

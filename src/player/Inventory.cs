@@ -151,6 +151,11 @@ public partial class Inventory : Node
 		return HotbarSlots[index].Clone();
 	}
 
+	public InventorySlot GetSelectedItem()
+	{
+		return GetHotbarItem(SelectedHotbarIndex);
+	}
+
 	public int SelectedHotbarIndex { get; private set; } = 0;
 
 	public InventorySlot SelectedItem
@@ -383,10 +388,19 @@ public partial class Inventory : Node
 		}
 
 		int remaining = count;
-		for (int i = 0; i < Slots.Length && remaining > 0; i++)
+		remaining = RemoveFromSlots(Slots, ItemID, remaining);
+		remaining = RemoveFromSlots(HotbarSlots, ItemID, remaining);
+
+		EmitSignal(SignalName.InventoryChanged);
+		return true;
+	}
+
+	private static int RemoveFromSlots(InventorySlot[] targetSlots, string itemId, int remaining)
+	{
+		for (int i = 0; i < targetSlots.Length && remaining > 0; i++)
 		{
-			InventorySlot Slot = Slots[i];
-			if (Slot.IsEmpty || Slot.Item.Id != ItemID)
+			InventorySlot Slot = targetSlots[i];
+			if (Slot.IsEmpty || Slot.Item.Id != itemId)
 			{
 				continue;
 			}
@@ -402,8 +416,7 @@ public partial class Inventory : Node
 			}
 		}
 
-		EmitSignal(SignalName.InventoryChanged);
-		return true;
+		return remaining;
 	}
 
 	public bool RemoveItemAt(int slotIndex, int count = 1)
@@ -454,6 +467,15 @@ public partial class Inventory : Node
 		for (int i = 0; i < Slots.Length; i++)
 		{
 			InventorySlot Slot = Slots[i];
+			if (!Slot.IsEmpty && Slot.Item.Id == ItemID)
+			{
+				total += Slot.Count;
+			}
+		}
+
+		for (int i = 0; i < HotbarSlots.Length; i++)
+		{
+			InventorySlot Slot = HotbarSlots[i];
 			if (!Slot.IsEmpty && Slot.Item.Id == ItemID)
 			{
 				total += Slot.Count;
