@@ -113,7 +113,17 @@ public partial class Player : CharacterBody3D
 		else if (canMove && Input.IsActionPressed("sprint"))
 		{
 			SurvivalSystem.PerformedAction(SurvivalSystem.ACTION.Sprint, (float)delta);
-			currentSpeed = SPRINT_SPEED;
+			if (SurvivalSystem.GetStamina() > 20.0f){
+				currentSpeed = SPRINT_SPEED;
+			} else
+			{
+				currentSpeed = SPRINT_SPEED / 2;
+			}
+
+			if (SurvivalSystem.GetStamina() == 0)
+			{
+				SurvivalSystem.GiveDamage(5.0f * (float)delta);
+			}
 		}
 		else
 		{
