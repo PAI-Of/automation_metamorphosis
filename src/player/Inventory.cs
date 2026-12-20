@@ -31,14 +31,14 @@ public class ItemFormat
 	[JsonPropertyName("isBreakable")]
 	public bool IsBreakable { get; set; }
 
-	[JsonPropertyName("armorSlot")]
-	public string ArmorSlot { get; set; } = string.Empty;
+	[JsonPropertyName("nutrition")]
+	public int? Nutrition { get; set; }
 
-	[JsonPropertyName("armorDefense")]
-	public int ArmorDefense { get; set; }
+	[JsonPropertyName("effects")]
+	public JsonElement? Effects { get; set; }
 
-	[JsonPropertyName("consumableRestore")]
-	public int ConsumableRestore { get; set; }
+	[JsonPropertyName("defense")]
+	public int? Defense { get; set; }
 
 	/* Creates and returns a deep copy of this item definition with all metadata fields preserved. */
 	public ItemFormat Clone()
@@ -53,9 +53,9 @@ public class ItemFormat
 			MaxStack = MaxStack,
 			Durability = Durability,
 			IsBreakable = IsBreakable,
-			ArmorSlot = ArmorSlot,
-			ArmorDefense = ArmorDefense,
-			ConsumableRestore = ConsumableRestore
+			Nutrition = Nutrition,
+			Effects = Effects?.Clone(),
+			Defense = Defense
 		};
 	}
 }
@@ -507,9 +507,9 @@ public partial class Inventory : Node
 					itemData.Mesh = canonical.Mesh;
 					itemData.MaxStack = canonical.MaxStack;
 					itemData.IsBreakable = canonical.IsBreakable;
-					itemData.ArmorSlot = canonical.ArmorSlot;
-					itemData.ArmorDefense = canonical.ArmorDefense;
-					itemData.ConsumableRestore = canonical.ConsumableRestore;
+					itemData.Nutrition = canonical.Nutrition;
+					itemData.Effects = canonical.Effects?.Clone();
+					itemData.Defense = canonical.Defense;
 				}
 
 				Slots[saved.Slot] = new InventorySlot

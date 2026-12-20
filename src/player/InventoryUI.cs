@@ -8,7 +8,7 @@ public partial class InventoryUI : Control
 
 	private static readonly Color SelectedRimColor = Colors.White; 
 
-	public NodePath InventoryPath = new NodePath("../Inventory");
+	public NodePath InventoryPath = new NodePath("../../Inventory");
 
 	private Inventory InventorySystem;
 	private readonly List<SlotWidget> MainSlots = new();
