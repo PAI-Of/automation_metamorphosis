@@ -30,6 +30,18 @@ public partial class SurvivalSystem : Node
 	private float MinimumHealthReserved = 1f;
 	private Timer node_Timer;
 
+	[Signal]
+	public delegate void PlayerDiedEventHandler();
+
+    public override void _Process(double delta)
+	{
+		if (GetHealth() == 0.0f)
+		{
+			EmitSignal(SignalName.PlayerDied);
+		}
+	}
+
+
 	public float GetHealth()
 	{
 		return Health;

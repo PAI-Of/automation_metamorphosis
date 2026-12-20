@@ -3,7 +3,7 @@
     "name": "Mushroom",
     "category": "food",
     "icon": "res://assets/icons/fungi.png",
-    "mesh": "res://assets/mesh/items/fungi.glb",
+    "mesh": "res://assets/mesh/items/mushroom.glb",
     "maxStack": 128,
     "durability": 0,
     "isBreakable": false, 

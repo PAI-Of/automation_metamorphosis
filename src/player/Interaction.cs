@@ -155,6 +155,11 @@ public partial class Interaction : Node
 
 		if (item.Category == "food")
 		{
+			if (item.Effects == "toxicity")
+			{
+				SurvivalSystem.GiveToxicity(1);
+			}
+			
 			SurvivalSystem.AddNutrition((int)item.Nutrition);
 			InventorySystem.RemoveItem(item.Id, 1);
 		}

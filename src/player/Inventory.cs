@@ -35,7 +35,7 @@ public class ItemFormat
 	public int? Nutrition { get; set; }
 
 	[JsonPropertyName("effects")]
-	public JsonElement? Effects { get; set; }
+	public string Effects { get; set; }
 
 	[JsonPropertyName("defense")]
 	public int? Defense { get; set; }
@@ -54,7 +54,7 @@ public class ItemFormat
 			Durability = Durability,
 			IsBreakable = IsBreakable,
 			Nutrition = Nutrition,
-			Effects = Effects?.Clone(),
+			Effects = Effects,
 			Defense = Defense
 		};
 	}
@@ -530,7 +530,7 @@ public partial class Inventory : Node
 					itemData.MaxStack = canonical.MaxStack;
 					itemData.IsBreakable = canonical.IsBreakable;
 					itemData.Nutrition = canonical.Nutrition;
-					itemData.Effects = canonical.Effects?.Clone();
+					itemData.Effects = canonical.Effects;
 					itemData.Defense = canonical.Defense;
 				}
 

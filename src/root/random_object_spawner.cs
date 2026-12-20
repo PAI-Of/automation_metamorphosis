@@ -14,7 +14,8 @@ public partial class random_object_spawner : Node3D
     private Dictionary<string, int> SpawnTable = new()
     {
         { "pebble", 70 },
-        { "mushroom", 20 }  
+        { "mushroom", 20 },
+        { "fungi", 30 } 
     };
 
     public override void _Ready()

@@ -45,8 +45,14 @@ public partial class SurvivalHud : Control
 		// 	SurvivalSystem.TMP_REM_STAM(1);
 		// 	ToxicityTimer -= 1f;
 		// }
+		SurvivalSystem.PlayerDied += DeathScreen;
 		
 		UpdateInterface();
+	}
+
+	public void DeathScreen()
+	{
+		// visible / unvisible
 	}
 
 	private void UpdateInterface()

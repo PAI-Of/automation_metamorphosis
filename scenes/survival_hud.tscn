@@ -39,3 +39,21 @@ offset_top = 75.0
 offset_right = 40.0
 offset_bottom = 115.0
 scale = Vector2(0.25, 0.25)
+
+[node name="DeathScreen" type="Control" parent="." unique_id=381760394]
+visible = false
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Overlay" type="ColorRect" parent="DeathScreen" unique_id=1712437509]
+layout_mode = 1
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(1, 0.36486873, 0.32476357, 0.3647059)
+
+[node name="Label" type="Label" parent="DeathScreen" unique_id=522730959]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "YOU DIED"
