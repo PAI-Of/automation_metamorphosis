@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://ypdve5bn0vi2" path="res://src/ui/main.gd" id="1_pu3yx"]
 [ext_resource type="FontFile" uid="uid://cj38n8amnaj1v" path="res://assets/fonts/special_elite.ttf" id="1_w2twt"]
-[ext_resource type="Texture2D" uid="uid://cj16nou2rbmmm" path="res://assets/interface/BackdropTexture.png" id="3_7ykc4"]
-[ext_resource type="Texture2D" uid="uid://d0o352wagc587" path="res://assets/interface/ButtonTexture.png" id="3_pu3yx"]
+[ext_resource type="Texture2D" uid="uid://cj16nou2rbmmm" path="res://assets/interface/titlemenu/BackdropTexture.png" id="3_7ykc4"]
+[ext_resource type="Texture2D" uid="uid://d0o352wagc587" path="res://assets/interface/titlemenu/ButtonTexture.png" id="3_pu3yx"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_und3l"]
 font = ExtResource("1_w2twt")

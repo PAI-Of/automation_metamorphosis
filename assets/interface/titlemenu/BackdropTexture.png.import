@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ca5v4kqb37pcs"
-path="res://.godot/imported/rim.png-72165fb00604fa2085f388ffcab9fc48.ctex"
+uid="uid://cj16nou2rbmmm"
+path="res://.godot/imported/BackdropTexture.png-6db4c60f0eb5d7124fca967e0079d43b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/interface/rim.png"
-dest_files=["res://.godot/imported/rim.png-72165fb00604fa2085f388ffcab9fc48.ctex"]
+source_file="res://assets/interface/titlemenu/BackdropTexture.png"
+dest_files=["res://.godot/imported/BackdropTexture.png-6db4c60f0eb5d7124fca967e0079d43b.ctex"]
 
 [params]
 

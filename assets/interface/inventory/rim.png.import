@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0o352wagc587"
-path="res://.godot/imported/ButtonTexture.png-a4a9945ff049b109bbf1e583720a0247.ctex"
+uid="uid://ca5v4kqb37pcs"
+path="res://.godot/imported/rim.png-a409bd40a5fd5bd203633fc1aeba2c99.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/interface/ButtonTexture.png"
-dest_files=["res://.godot/imported/ButtonTexture.png-a4a9945ff049b109bbf1e583720a0247.ctex"]
+source_file="res://assets/interface/inventory/rim.png"
+dest_files=["res://.godot/imported/rim.png-a409bd40a5fd5bd203633fc1aeba2c99.ctex"]
 
 [params]
 

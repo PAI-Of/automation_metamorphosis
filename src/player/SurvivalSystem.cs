@@ -62,29 +62,12 @@ public partial class SurvivalSystem : Node
 	{
 		Toxicity = Mathf.Clamp(Toxicity + level, 0, 4);
 
-		switch (Toxicity)
-		{
-			case 1:
-				ToxicityDamage = 0.1f;
-				MinimumHealthReserved = 30f;
-				break;
-			case 2:
-				ToxicityDamage = 0.2f;
-				MinimumHealthReserved = 15f;
-				break;
-			case 3:
-				ToxicityDamage = 0.4f;
-				MinimumHealthReserved = 5f;
-				break;
-			case 4:
-				ToxicityDamage = 0.8f;
-				MinimumHealthReserved = 0f;
-				break;
-			default:
-				ToxicityDamage = 0f;
-				MinimumHealthReserved = 1f;
-				break;
-		}
+		/* revised Toxicity System: 
+			- Movement Distraction
+			- Vigellente
+			- Deathcall
+			- Faster hunger consumption 
+		*/
 	}
 
 	public (float Health, int Stamina, int HungerLevel, int Toxicity) GetPlayerStats()

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dksqwj6cysn28"
-path="res://.godot/imported/slot.png-5a4f56e8884d2be725dc8e1ce9216032.ctex"
+path="res://.godot/imported/slot.png-7302705631606a8dabb35e3f10d9495a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/interface/slot.png"
-dest_files=["res://.godot/imported/slot.png-5a4f56e8884d2be725dc8e1ce9216032.ctex"]
+source_file="res://assets/interface/inventory/slot.png"
+dest_files=["res://.godot/imported/slot.png-7302705631606a8dabb35e3f10d9495a.ctex"]
 
 [params]
 

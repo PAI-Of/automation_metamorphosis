@@ -1,30 +1,29 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://2fgusdx5d5mu"]
 
-[ext_resource type="Texture2D" path="res://assets/interface/slot.png" id="1_slot"]
-[ext_resource type="Texture2D" path="res://assets/interface/rim.png" id="2_rim"]
+[ext_resource type="Texture2D" uid="uid://dksqwj6cysn28" path="res://assets/interface/inventory/slot.png" id="1_bxqf6"]
+[ext_resource type="Texture2D" uid="uid://ca5v4kqb37pcs" path="res://assets/interface/inventory/rim.png" id="2_hddt5"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_slot"]
 
-[node name="InventorySlot" type="PanelContainer"]
+[node name="InventorySlot" type="PanelContainer" unique_id=165465917]
 custom_minimum_size = Vector2(64, 64)
-mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_slot")
 
-[node name="SlotRect" type="TextureRect" parent="."]
+[node name="SlotRect" type="TextureRect" parent="." unique_id=310487608]
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("1_slot")
+texture = ExtResource("1_bxqf6")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="RimRect" type="TextureRect" parent="."]
+[node name="RimRect" type="TextureRect" parent="." unique_id=1171392582]
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("2_rim")
+texture = ExtResource("2_hddt5")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=1787739964]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 6
@@ -32,23 +31,21 @@ theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 6
 
-[node name="IconRect" type="TextureRect" parent="Margin"]
+[node name="IconRect" type="TextureRect" parent="Margin" unique_id=1811457039]
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="FallbackLabel" type="Label" parent="Margin"]
+[node name="FallbackLabel" type="Label" parent="Margin" unique_id=1390087773]
 layout_mode = 2
 size_flags_vertical = 1
-mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="CountLabel" type="Label" parent="Margin"]
+[node name="CountLabel" type="Label" parent="Margin" unique_id=1524736255]
 layout_mode = 2
 size_flags_vertical = 1
-mouse_filter = 2
 horizontal_alignment = 2
 vertical_alignment = 2
