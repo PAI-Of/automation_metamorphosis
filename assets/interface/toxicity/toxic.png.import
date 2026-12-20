@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmwwubg2cb6lg"
-path="res://.godot/imported/PlayButtonTexture.png-d57067330e07bcdb44f5e1090c0f7abc.ctex"
+uid="uid://bi3ncrhdp6vwc"
+path="res://.godot/imported/toxic.png-b569d38c6f94653d59eceb137ed25807.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/interface/PlayButtonTexture.png"
-dest_files=["res://.godot/imported/PlayButtonTexture.png-d57067330e07bcdb44f5e1090c0f7abc.ctex"]
+source_file="res://assets/interface/toxicity/toxic.png"
+dest_files=["res://.godot/imported/toxic.png-b569d38c6f94653d59eceb137ed25807.ctex"]
 
 [params]
 

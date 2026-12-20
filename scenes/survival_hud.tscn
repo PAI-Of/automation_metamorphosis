@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://b6jt1m76wf5ap"]
+
+[node name="SurvivalHUD" type="Control" unique_id=1532032438]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0

@@ -4,7 +4,10 @@
 [ext_resource type="Script" uid="uid://d32fh4vqgt8v7" path="res://src/player/Inventory.cs" id="2_inv01"]
 [ext_resource type="Script" uid="uid://ftxo2luyonhk" path="res://src/player/Interaction.cs" id="3_int01"]
 [ext_resource type="PackedScene" uid="uid://m11htfi3g053" path="res://scenes/inventory_overlay.tscn" id="4_dqkch"]
+[ext_resource type="Script" uid="uid://b3y2f2b6n7v34" path="res://src/player/SurvivalSystem.cs" id="4_tuyoq"]
 [ext_resource type="PackedScene" path="res://scenes/hotbar_ui.tscn" id="5_hotbar"]
+[ext_resource type="PackedScene" uid="uid://b6jt1m76wf5ap" path="res://scenes/survival_hud.tscn" id="6_fjrip"]
+[ext_resource type="Script" uid="uid://1gbx1th3sggw" path="res://src/player/SurvivalHud.cs" id="7_smehm"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
 
@@ -40,8 +43,7 @@ script = ExtResource("2_inv01")
 script = ExtResource("3_int01")
 
 [node name="SurvivalSystem" type="Node" parent="." unique_id=1511060381]
-
-[node name="Timer" type="Timer" parent="SurvivalSystem" unique_id=760992900]
+script = ExtResource("4_tuyoq")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=2070419273]
 
@@ -65,11 +67,21 @@ vertical_alignment = 1
 [node name="HotbarUI" parent="HUD" unique_id=1602401236 instance=ExtResource("5_hotbar")]
 InventoryOverlayPath = NodePath("../InventoryOverlay")
 
-[node name="SurvivalHUD" type="Control" parent="HUD" unique_id=1085683725]
-layout_mode = 3
-anchors_preset = 0
+[node name="SurvivalHUD" parent="HUD" unique_id=1532032438 instance=ExtResource("6_fjrip")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("7_smehm")
+
+[node name="Healthbar" type="TextureRect" parent="HUD/SurvivalHUD" unique_id=1605582085]
+layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
+scale = Vector2(0.5, 0.5)
 
 [node name="InventoryOverlay" parent="HUD" unique_id=2115662809 instance=ExtResource("4_dqkch")]
 visible = false
