@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://b6jt1m76wf5ap"]
 
+[ext_resource type="Texture2D" uid="uid://bhvgxftxwqsm3" path="res://assets/interface/stamina/stamina.png" id="1_stamina"]
+
 [node name="SurvivalHUD" type="Control" unique_id=1532032438]
 layout_mode = 3
 anchors_preset = 0
@@ -12,9 +14,18 @@ offset_right = 40.0
 offset_bottom = 40.0
 scale = Vector2(0.5, 0.5)
 
+[node name="Stamina" type="TextureProgressBar" parent="." unique_id=1498273645]
+layout_mode = 0
+offset_top = 32.0
+offset_right = 300.0
+offset_bottom = 62.0
+scale = Vector2(0.5, 0.5)
+value = 100.0
+texture_progress = ExtResource("1_stamina")
+
 [node name="Toxicity" type="TextureRect" parent="." unique_id=1652298661]
 layout_mode = 0
 offset_top = 50.0
 offset_right = 40.0
 offset_bottom = 90.0
-scale = Vector2(0.5, 0.5)
+scale = Vector2(0.25, 0.25)

@@ -6,6 +6,7 @@ public partial class SurvivalHud : Control
 
 	private SurvivalSystem SurvivalSystem;
 	private TextureRect HealthImage;
+	private TextureProgressBar StaminaBar;
 	private TextureRect ToxicityImage;
 
 	private Texture2D[] HealthTextures = new Texture2D[5];
@@ -16,6 +17,7 @@ public partial class SurvivalHud : Control
 		SurvivalSystem = GetNode<SurvivalSystem>(SurvivalSystemPath);
 
 		HealthImage = GetNode<TextureRect>("Healthbar");
+		StaminaBar = GetNode<TextureProgressBar>("Stamina");
 		ToxicityImage = GetNode<TextureRect>("Toxicity");
 
 		string[] HealthbarNames = { "lowest", "low", "median", "enough", "full" };
@@ -30,22 +32,25 @@ public partial class SurvivalHud : Control
 		UpdateInterface();
 	}
 
-	private float ToxicityTimer = 0f;
+	// private float ToxicityTimer = 0f;
 	public override void _Process(double delta)
 	{
-		SurvivalSystem.GiveDamage(10f * (float)delta);
-		ToxicityTimer += (float)delta;
-		if (ToxicityTimer >= 1f)
-		{
-			SurvivalSystem.GiveToxicity(1);
-			ToxicityTimer -= 1f;
-		}
+		// SurvivalSystem.GiveDamage(10f * (float)delta);
+		// ToxicityTimer += (float)delta;
+		// if (ToxicityTimer >= 1f)
+		// {
+		// 	SurvivalSystem.GiveToxicity(1);
+		// 	SurvivalSystem.TMP_REM_STAM(1);
+		// 	ToxicityTimer -= 1f;
+		// }
+		
 		UpdateInterface();
 	}
 
 	private void UpdateInterface()
 	{
 		float health = Mathf.Clamp(SurvivalSystem.GetHealth(), 0f, 100f);
+		int stamina = Mathf.Clamp(SurvivalSystem.GetStamina(), 0, 100);
 		int toxicity = SurvivalSystem.GetToxicity();
 
 		HealthImage.Texture = HealthTextures[
@@ -54,6 +59,8 @@ public partial class SurvivalHud : Control
 			health >= 40f ? 2 :
 			health >= 20f ? 1 : 0
 		];
+
+		StaminaBar.Value = stamina;
 
 		ToxicityImage.Texture = ToxicityTextures[
 			Mathf.Clamp(toxicity, 0, 4)

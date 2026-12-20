@@ -57,6 +57,11 @@ public partial class SurvivalSystem : Node
 	{
 		Health -= damage;
 	}
+	
+	public void TMP_REM_STAM(int stamina)
+	{
+		Stamina -= stamina;
+	}
 
 	public void GiveToxicity(int level)
 	{
