@@ -16,6 +16,8 @@ public partial class Player : CharacterBody3D
 	private CollisionShape3D CrouchShape;
 	private InventoryUI InventoryOverlay;
 
+	private SurvivalSystem SurvivalSystem;
+
 	private float Pitch = 0.0f;
 	private bool IsCrouching = false; 
 	private float CurrentHeadY;
@@ -26,6 +28,7 @@ public partial class Player : CharacterBody3D
 		Shape = GetNode<CollisionShape3D>("Standing");
 		CrouchShape = GetNode<CollisionShape3D>("Crouching");
 		InventoryOverlay = GetNodeOrNull<InventoryUI>("InventoryOverlay");
+		SurvivalSystem = GetNode<SurvivalSystem>("SurvivalSystem");
 
 		CurrentHeadY = CAM_Y; // stand
 		Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -91,7 +94,10 @@ public partial class Player : CharacterBody3D
 			velocity.Y -= (9.8f * 2) * deltaTime;
 
 		if (canMove && Input.IsActionJustPressed("jump") && IsOnFloor() && !IsCrouching)
+		{
+			SurvivalSystem.PerformedAction(SurvivalSystem.ACTION.Jump, (float)delta);
 			velocity.Y = JUMP_VELOCITY;
+		}
 
 		Vector2 InputDirection = canMove
 			? Input.GetVector("move_left", "move_right", "move_forward", "move_backward")
@@ -99,11 +105,21 @@ public partial class Player : CharacterBody3D
 		Vector3 Direction = (Transform.Basis * new Vector3(InputDirection.X, 0, InputDirection.Y)).Normalized();
 
 		float currentSpeed = WALK_SPEED; 
-		if (IsCrouching)
-			currentSpeed = CROUCH_SPEED;
-		else if (canMove && Input.IsActionPressed("sprint") && !IsCrouching)
-			currentSpeed = SPRINT_SPEED;
 		
+		if (IsCrouching)
+		{
+			currentSpeed = CROUCH_SPEED;
+		}
+		else if (canMove && Input.IsActionPressed("sprint"))
+		{
+			SurvivalSystem.PerformedAction(SurvivalSystem.ACTION.Sprint, (float)delta);
+			currentSpeed = SPRINT_SPEED;
+		}
+		else
+		{
+			SurvivalSystem.RestoreStamina((float)delta);
+		}
+
 		if (Direction != Vector3.Zero)
 		{
 			velocity.X = Direction.X * currentSpeed; 

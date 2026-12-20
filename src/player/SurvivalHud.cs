@@ -7,6 +7,7 @@ public partial class SurvivalHud : Control
 	private SurvivalSystem SurvivalSystem;
 	private TextureRect HealthImage;
 	private TextureProgressBar StaminaBar;
+	private TextureProgressBar HungerBar;
 	private TextureRect ToxicityImage;
 
 	private Texture2D[] HealthTextures = new Texture2D[5];
@@ -50,7 +51,8 @@ public partial class SurvivalHud : Control
 	private void UpdateInterface()
 	{
 		float health = Mathf.Clamp(SurvivalSystem.GetHealth(), 0f, 100f);
-		int stamina = Mathf.Clamp(SurvivalSystem.GetStamina(), 0, 100);
+		float stamina = Mathf.Clamp(SurvivalSystem.GetStamina(), 0, 100);
+		float hunger = Mathf.Clamp(SurvivalSystem.GetHungerLevel(), 0, 100);
 		int toxicity = SurvivalSystem.GetToxicity();
 
 		HealthImage.Texture = HealthTextures[
@@ -61,6 +63,7 @@ public partial class SurvivalHud : Control
 		];
 
 		StaminaBar.Value = stamina;
+		HungerBar.Value = hunger;
 
 		ToxicityImage.Texture = ToxicityTextures[
 			Mathf.Clamp(toxicity, 0, 4)

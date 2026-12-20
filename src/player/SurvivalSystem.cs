@@ -23,7 +23,7 @@ GetPlayerStats();
 public partial class SurvivalSystem : Node
 {
 	private float Health = 100.0f;
-	private int Stamina = 100;
+	private float Stamina = 100;
 	private int HungerLevel = 0;
 	private int Toxicity = 0;
 	private float ToxicityDamage = 0f;
@@ -35,7 +35,7 @@ public partial class SurvivalSystem : Node
 		return Health;
 	}
 
-	public int GetStamina()
+	public float GetStamina()
 	{
 		return Stamina;
 	}
@@ -58,9 +58,27 @@ public partial class SurvivalSystem : Node
 		Health -= damage;
 	}
 	
-	public void TMP_REM_STAM(int stamina)
+	public enum ACTION
 	{
-		Stamina -= stamina;
+		Sprint,
+		Jump
+	}
+
+	public void PerformedAction(ACTION action, float delta)
+	{
+		if (action == ACTION.Sprint)
+		{
+			Stamina -= 10f * delta;
+		} else if (action == ACTION.Jump)
+		{
+			Stamina -= 10;
+		}
+		Stamina = Mathf.Clamp(Stamina, 0f, 100f);
+	}
+
+	public void RestoreStamina(float delta)
+	{
+		Stamina = Mathf.MoveToward(Stamina, 100f, 10f * delta);
 	}
 
 	public void GiveToxicity(int level)
@@ -75,22 +93,13 @@ public partial class SurvivalSystem : Node
 		*/
 	}
 
-	public (float Health, int Stamina, int HungerLevel, int Toxicity) GetPlayerStats()
+	public (float Health, float Stamina, int HungerLevel, int Toxicity) GetPlayerStats()
 	{
 		return (Health, Stamina, HungerLevel, Toxicity);
 	}
 
 	public override void _Ready()
 	{
-		node_Timer = new Timer { WaitTime = 1.0 };
-		AddChild(node_Timer);
-
-		node_Timer.Timeout += () =>
-		{
-			if (ToxicityDamage > 0f && Health > MinimumHealthReserved)
-				Health = Mathf.Max(MinimumHealthReserved, Health - ToxicityDamage);
-		};
-
-		node_Timer.Start();
+		// apparently forgot to remove this one!
 	}
 }
