@@ -77,11 +77,5 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("7_smehm")
 
-[node name="Healthbar" type="TextureRect" parent="HUD/SurvivalHUD" unique_id=1605582085]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-scale = Vector2(0.5, 0.5)
-
 [node name="InventoryOverlay" parent="HUD" unique_id=2115662809 instance=ExtResource("4_dqkch")]
 visible = false

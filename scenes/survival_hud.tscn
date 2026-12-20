@@ -5,3 +5,16 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
+
+[node name="Healthbar" type="TextureRect" parent="." unique_id=1107953586]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+scale = Vector2(0.5, 0.5)
+
+[node name="Toxicity" type="TextureRect" parent="." unique_id=1652298661]
+layout_mode = 0
+offset_top = 50.0
+offset_right = 40.0
+offset_bottom = 90.0
+scale = Vector2(0.5, 0.5)

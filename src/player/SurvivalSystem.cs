@@ -60,7 +60,7 @@ public partial class SurvivalSystem : Node
 
 	public void GiveToxicity(int level)
 	{
-		Toxicity = Mathf.Clamp(level, 0, 4);
+		Toxicity = Mathf.Clamp(Toxicity + level, 0, 4);
 
 		switch (Toxicity)
 		{

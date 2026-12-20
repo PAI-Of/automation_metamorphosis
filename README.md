@@ -9,5 +9,6 @@ Automation Metamorphosis is a game in which you make automations to survive in a
 - movement
 - inventory
 - scattered resources
+- title menu (not connected)
 
 Author: Pawan Yadav

@@ -6,38 +6,57 @@ public partial class SurvivalHud : Control
 
 	private SurvivalSystem SurvivalSystem;
 	private TextureRect HealthImage;
+	private TextureRect ToxicityImage;
 
 	private Texture2D[] HealthTextures = new Texture2D[5];
+	private Texture2D[] ToxicityTextures = new Texture2D[5];
 
 	public override void _Ready()
 	{
 		SurvivalSystem = GetNode<SurvivalSystem>(SurvivalSystemPath);
 
 		HealthImage = GetNode<TextureRect>("Healthbar");
+		ToxicityImage = GetNode<TextureRect>("Toxicity");
 
 		string[] HealthbarNames = { "lowest", "low", "median", "enough", "full" };
+		string[] ToxicityNames = { "none", "little", "unsafe", "toxic", "deathcall" };
 
 		for (int i = 0; i < HealthbarNames.Length; i++)
 			HealthTextures[i] = GD.Load<Texture2D>($"res://assets/interface/healthbar/{HealthbarNames[i]}.png");
 
-		UpdateHealthbar();
+		for (int i = 0; i < ToxicityNames.Length; i++)
+			ToxicityTextures[i] = GD.Load<Texture2D>($"res://assets/interface/toxicity/{ToxicityNames[i]}.png");
+
+		UpdateInterface();
 	}
 
+	private float ToxicityTimer = 0f;
 	public override void _Process(double delta)
 	{
-		SurvivalSystem.GiveDamage(10f * (float)delta); // 10 HP per second
-		UpdateHealthbar();
+		SurvivalSystem.GiveDamage(10f * (float)delta);
+		ToxicityTimer += (float)delta;
+		if (ToxicityTimer >= 1f)
+		{
+			SurvivalSystem.GiveToxicity(1);
+			ToxicityTimer -= 1f;
+		}
+		UpdateInterface();
 	}
 
-	private void UpdateHealthbar()
+	private void UpdateInterface()
 	{
 		float health = Mathf.Clamp(SurvivalSystem.GetHealth(), 0f, 100f);
+		int toxicity = SurvivalSystem.GetToxicity();
 
 		HealthImage.Texture = HealthTextures[
 			health >= 80f ? 4 :
 			health >= 60f ? 3 :
 			health >= 40f ? 2 :
 			health >= 20f ? 1 : 0
+		];
+
+		ToxicityImage.Texture = ToxicityTextures[
+			Mathf.Clamp(toxicity, 0, 4)
 		];
 	}
 }
