@@ -1,0 +1,13 @@
+{
+    "id": "mushroom",
+    "name": "Mushroom",
+    "category": "food",
+    "icon": "res://assets/icons/mushroom.png",
+    "mesh": "res://assets/mesh/items/mushroom.glb",
+    "maxStack": 128,
+    "durability": 0,
+    "isBreakable": false, 
+    "nutrition": 10,
+    "effects": null,
+    "defense": null
+}

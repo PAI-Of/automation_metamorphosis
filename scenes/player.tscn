@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://m11htfi3g053" path="res://scenes/inventory_overlay.tscn" id="4_dqkch"]
 [ext_resource type="Script" uid="uid://b3y2f2b6n7v34" path="res://src/player/SurvivalSystem.cs" id="4_tuyoq"]
 [ext_resource type="PackedScene" path="res://scenes/hotbar_ui.tscn" id="5_hotbar"]
+[ext_resource type="FontFile" uid="uid://cj38n8amnaj1v" path="res://assets/fonts/special_elite.ttf" id="5_ur7pv"]
 [ext_resource type="PackedScene" uid="uid://b6jt1m76wf5ap" path="res://scenes/survival_hud.tscn" id="6_fjrip"]
 [ext_resource type="Script" uid="uid://1gbx1th3sggw" path="res://src/player/SurvivalHud.cs" id="7_smehm"]
 
@@ -13,6 +14,9 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3vyb7"]
 height = 1.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_ur7pv"]
+font = ExtResource("5_ur7pv")
 
 [node name="Player" type="CharacterBody3D" unique_id=1138231128 groups=["player"]]
 script = ExtResource("1_3vyb7")
@@ -61,6 +65,7 @@ offset_bottom = 48.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "Press [E] to pickup"
+label_settings = SubResource("LabelSettings_ur7pv")
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -55,6 +55,10 @@ public partial class Interaction : Node
 		}
 	}
 
+	// ------------ //
+	//    PICKUP    //
+	// ------------ //
+
 	private void UpdatePickupTarget()
 	{
 		if (PickupRay == null || !PickupRay.IsColliding())
@@ -82,10 +86,10 @@ public partial class Interaction : Node
 		if (PromptLabel != null)
 		{
 			string itemName = data?.Name;
+			PromptLabel.Visible = true;
 			PromptLabel.Text = !string.IsNullOrEmpty(itemName) && itemName != "null"
 				? $"[E] {itemName}"
 				: "[E]";
-			PromptLabel.Visible = true;
 		}
 	}
 
@@ -130,5 +134,14 @@ public partial class Interaction : Node
 		{
 			PromptLabel.Visible = false;
 		}
+	}
+
+	// ------------ //
+	//    EATING    //
+	// ------------ //
+
+	private void TryEating()
+	{
+		
 	}
 }
