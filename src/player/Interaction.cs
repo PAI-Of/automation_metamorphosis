@@ -97,7 +97,7 @@ public partial class Interaction : Node
 			PromptLabel.Visible = true;
 			PromptLabel.Text = !string.IsNullOrEmpty(itemName) && itemName != "null"
 				? $"[E] {itemName}"
-				: "[E]";
+				: "";
 		}
 	}
 

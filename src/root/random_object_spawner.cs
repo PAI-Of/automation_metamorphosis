@@ -15,7 +15,7 @@ public partial class random_object_spawner : Node3D
     {
         { "pebble", 70 },
         { "mushroom", 20 },
-        { "fungi", 30 } 
+        { "fungi", 10 } 
     };
 
     public override void _Ready()

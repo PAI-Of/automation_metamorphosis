@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://cmqr3asoal873"]
+
+[ext_resource type="Shader" uid="uid://df0lvakqprsvl" path="res://assets/shaders/water.gdshader" id="1_wqbfx"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_37iqc"]
+size = Vector2(2, 2)
+subdivide_width = 10
+subdivide_depth = 10
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_37iqc"]
+render_priority = 0
+shader = ExtResource("1_wqbfx")
+shader_parameter/shallow_color = Color(0.28, 0.65, 0.66, 0.46)
+shader_parameter/deep_color = Color(0.07, 0.24, 0.36, 0.88)
+shader_parameter/fresnel_color = Color(0.64, 0.8, 0.84, 1)
+shader_parameter/edge_color = Color(0.8, 0.92, 0.93, 1)
+shader_parameter/depth_fade = 1.15
+shader_parameter/edge_fade = 0.06
+shader_parameter/wave_speed = 0.35
+shader_parameter/wave_height = 0.044
+shader_parameter/wave_frequency = 2.0
+shader_parameter/ripple_scale = 2.2
+shader_parameter/ripple_strength = 0.035
+shader_parameter/facet_strength = 0.58
+shader_parameter/edge_width = 0.26
+shader_parameter/edge_strength = 0.45
+shader_parameter/shimmer_strength = 0.08
+shader_parameter/fresnel_power = 3.4
+shader_parameter/fresnel_strength = 0.42
+shader_parameter/roughness = 0.3
+shader_parameter/specular = 0.22
+
+[node name="Water" type="Node3D" unique_id=1088940586]
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=962464077]
+mesh = SubResource("PlaneMesh_37iqc")
+surface_material_override/0 = SubResource("ShaderMaterial_37iqc")
