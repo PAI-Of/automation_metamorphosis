@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://cmqr3asoal873"]
 
+[ext_resource type="Script" uid="uid://b65f85uxxtxmf" path="res://src/resources/Watersource.cs" id="1_lb04f"]
 [ext_resource type="Shader" uid="uid://df0lvakqprsvl" path="res://assets/shaders/water.gdshader" id="1_wqbfx"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_37iqc"]
-size = Vector2(2, 2)
 subdivide_width = 10
 subdivide_depth = 10
 
@@ -30,8 +30,18 @@ shader_parameter/fresnel_strength = 0.42
 shader_parameter/roughness = 0.3
 shader_parameter/specular = 0.22
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_lb04f"]
+size = Vector3(2, 0.2, 2)
+
 [node name="Water" type="Node3D" unique_id=1088940586]
+script = ExtResource("1_lb04f")
 
 [node name="Mesh" type="MeshInstance3D" parent="." unique_id=962464077]
 mesh = SubResource("PlaneMesh_37iqc")
 surface_material_override/0 = SubResource("ShaderMaterial_37iqc")
+
+[node name="Hitspace" type="Area3D" parent="." unique_id=74761765]
+
+[node name="Shape" type="CollisionShape3D" parent="Hitspace" unique_id=1240022498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1552734e-05, 0.0073547363, 0.00970459)
+shape = SubResource("BoxShape3D_lb04f")

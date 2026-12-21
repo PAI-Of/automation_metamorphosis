@@ -67,6 +67,7 @@ public partial class Interaction : Node
 	//    PICKUP    //
 	// ------------ //
 
+
 	private void UpdatePickupTarget()
 	{
 		if (PickupRay == null || !PickupRay.IsColliding())
@@ -76,30 +77,68 @@ public partial class Interaction : Node
 		}
 
 		GodotObject collider = PickupRay.GetCollider();
-		Item targetItem = collider as Item;
-		if (targetItem == null && collider is Area3D area)
-		{
-			targetItem = area.GetParent() as Item;
-		}
+		Node target = collider as Node;
 
-		if (targetItem == null || !IsInstanceValid(targetItem))
+		// Resolve Area3D parent
+		if (target is Area3D area)
+			target = area.GetParent();
+
+		if (target == null || !GodotObject.IsInstanceValid(target))
 		{
 			ClearTarget();
 			return;
 		}
 
-		CurrentTarget = targetItem;
-		ItemFormat data = targetItem.GetItem();
-
-		if (PromptLabel != null)
+		// ITEM
+		if (target is Item item)
 		{
+			CurrentTarget = item;
+
+			ItemFormat data = item.GetItem();
 			string itemName = data?.Name;
-			PromptLabel.Visible = true;
-			PromptLabel.Text = !string.IsNullOrEmpty(itemName) && itemName != "null"
-				? $"[E] {itemName}"
-				: "";
+
+			if (PromptLabel != null)
+			{
+				PromptLabel.Visible = true;
+				PromptLabel.Text =
+					!string.IsNullOrEmpty(itemName) && itemName != "null"
+					? $"[E] {itemName}"
+					: "";
+			}
+
+			return;
 		}
+
+		// WATER
+		var type = target.GetType();
+
+		var waterProperty = type.GetProperty("IsWater");
+		var waterMethod = type.GetMethod("IsWater");
+
+		bool isWater = false;
+
+		if (waterProperty != null)
+			isWater = (bool)waterProperty.GetValue(target);
+
+		else if (waterMethod != null)
+			isWater = (bool)waterMethod.Invoke(target, null);
+
+		if (isWater)
+		{
+			CurrentTarget = null;
+
+			if (PromptLabel != null)
+			{
+				PromptLabel.Visible = true;
+				PromptLabel.Text = "[E] Collect Water";
+			}
+
+			return;
+		}
+
+		ClearTarget();
 	}
+
 
 	private void TryPickup(Item targetItem)
 	{
