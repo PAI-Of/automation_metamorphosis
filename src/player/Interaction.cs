@@ -55,6 +55,7 @@ public partial class Interaction : Node
 		if (@event.IsActionPressed("interact") && CurrentTarget != null && IsInstanceValid(CurrentTarget))
 		{
 			TryPickup(CurrentTarget);
+
 		}
 
 		if (@event.IsActionPressed("consume"))
@@ -125,6 +126,16 @@ public partial class Interaction : Node
 
 		if (isWater)
 		{
+			InventorySlot selectedSlot = InventorySystem?.GetSelectedItem();
+
+			if (selectedSlot == null ||
+				selectedSlot.IsEmpty ||
+				selectedSlot.Item?.Id != "bottle")
+			{
+				ClearTarget();
+				return;
+			}
+
 			CurrentTarget = null;
 
 			if (PromptLabel != null)
@@ -137,6 +148,11 @@ public partial class Interaction : Node
 		}
 
 		ClearTarget();
+	}
+	private void TryFilling()
+	{
+		InventorySystem.RemoveItem("bottle");
+		InventorySystem.AddItem("waterbottle");
 	}
 
 

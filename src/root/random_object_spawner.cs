@@ -3,10 +3,10 @@ using Godot;
 
 public partial class random_object_spawner : Node3D
 {
-    private const int MaxMapX = 5;
-    private const int MinMapX = -5;
-    private const int MaxMapZ = 5;
-    private const int MinMapZ = -5;
+    private const int MaxMapX = 20;
+    private const int MinMapX = -20;
+    private const int MaxMapZ = 20;
+    private const int MinMapZ = -20;
     private const string ItemScenePath = "res://scenes/item.tscn";
 
     private PackedScene ItemScene;

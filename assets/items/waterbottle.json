@@ -1,0 +1,13 @@
+{
+    "id": "waterbottle",
+    "name": "Water Bottle",
+    "category": "potions",
+    "icon": "res://assets/icons/waterbottle.png",
+    "mesh": "res://assets/mesh/items/waterbottle.glb",
+    "maxStack": 1,
+    "durability": 0,
+    "isBreakable": false, 
+    "nutrition": 0,
+    "effects": "hydrate",
+    "defense": null
+}

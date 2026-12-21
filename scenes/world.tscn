@@ -33,6 +33,10 @@ shadow_enabled = true
 
 [node name="Item" parent="." unique_id=577014278 instance=ExtResource("2_rwgxs")]
 
+[node name="DBG_BOTTLE" parent="." unique_id=1966194062 instance=ExtResource("2_rwgxs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4462805, 0.6848116, 0)
+ItemId = "bottle"
+
 [node name="Water" parent="." unique_id=1574896959 instance=ExtResource("4_k0juu")]
 transform = Transform3D(2.6, 0, 0, 0, 1, 0, 0, 0, 3.2, 0, 0.6, 0)
 

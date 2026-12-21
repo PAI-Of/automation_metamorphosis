@@ -1,0 +1,13 @@
+{
+    "id": "bottle",
+    "name": "Glass Bottle",
+    "category": "potions",
+    "icon": "res://assets/icons/bottle.png",
+    "mesh": "res://assets/mesh/items/bottle.glb",
+    "maxStack": 1,
+    "durability": 0,
+    "isBreakable": false, 
+    "nutrition": 0,
+    "effects": null,
+    "defense": null
+}
