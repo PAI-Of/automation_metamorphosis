@@ -1,48 +1,277 @@
 using Godot;
+using Microsoft.VisualBasic;
+using System;
+using System.Collections.Generic;
 
-/*
-Interaction handler:
-- Pickup RayCast
-- Combat Raycast
-	- Melee
-	- Ranged
-	- Area
-*/
+public interface IInteractable
+{
+	bool CanInteract(InteractionContext Context);
+	string GetPrompt(InteractionContext Context);
+
+	InteractionResult Interact(InteractionContext Context);
+}
+
+public interface IInteractionHandler
+{
+	bool CanHandle(Node target);
+	bool CanInteract(Node target, InteractionContext Context);
+	string GetPrompt(Node target, InteractionContext Context);
+
+	InteractionResult Interact(Node target, InteractionContext Context);
+}
+
+public readonly struct InteractionResult
+{
+	public bool Success {get;}
+	public string Message {get;}
+	public bool ClearTarget {get;}
+
+	private InteractionResult(bool success, string message, bool clearTarget)
+	{
+		Success = success;
+		Message = message;
+		ClearTarget = clearTarget;
+	}
+
+	public static InteractionResult Ok(string message = null, bool clearTarget = false) => new (true, message, clearTarget);
+
+	public static InteractionResult Fail(string message = null) => new(false, message, false);
+}
+
+public sealed class InteractionContext
+{
+	public Inventory Inventory {get;}
+	public SurvivalSystem Survival { get;}
+
+	public InteractionContext(Inventory inventory, SurvivalSystem survival)
+	{
+		Inventory = inventory;
+		Survival = survival;
+	}
+	public InventorySlot SelectedSlot => Inventory?.GetSelectedItem();
+
+
+	public bool IsHolding(string itemId)
+	{
+		InventorySlot slot = SelectedSlot;
+		return slot != null 
+			&& !slot.IsEmpty
+			&& string.Equals(slot.Item?.Id, itemId, StringComparison.Ordinal);
+	}
+}
+
+
+public sealed class InteractableNodeHandler : IInteractionHandler
+{
+	public bool CanHandle(Node target) => target is IInteractable;
+
+	public bool CanInteract(Node target, InteractionContext Context) => target is IInteractable interactable && interactable.CanInteract(Context); 
+
+	public string GetPrompt(Node target, InteractionContext Context) => target is IInteractable interactable ? interactable.GetPrompt(Context) : string.Empty;
+
+	public InteractionResult Interact(Node target, InteractionContext Context) => target is IInteractable interactable ? interactable.Interact(Context) : InteractionResult.Fail();
+}
+
+
+public sealed class ItemInteractionHandler : IInteractionHandler
+{
+	public bool CanHandle(Node target) => target is Item;
+
+	public bool CanInteract(Node target, InteractionContext Context)
+	{
+		if (target is not Item item || !GodotObject.IsInstanceValid(item))
+		{
+			return false;
+		}
+		string itemId = GetValidItemId(item);
+		return !string.IsNullOrEmpty(itemId);
+	}
+
+	public string GetPrompt(Node target, InteractionContext Context)
+	{
+		if (target is not Item item)
+		{
+			return string.Empty;
+		}
+
+		string itemName = item.GetItem()?.Name; 
+		return IsValidValue(itemName) ? $"[E] {itemName}" : string.Empty;
+	}
+
+	public InteractionResult Interact(Node target, InteractionContext Context)
+	{
+		if (target is not Item item || !GodotObject.IsInstanceValid(item))
+		{
+			return InteractionResult.Fail();
+		}
+
+		if (Context.Inventory == null)
+		{
+			return InteractionResult.Fail();
+		}
+
+		string itemId = GetValidItemId(item);
+		if (string.IsNullOrEmpty(itemId))
+		{
+			return InteractionResult.Fail();
+		}
+
+		if (!Context.Inventory.CanAddItem(itemId))
+		{
+			return InteractionResult.Fail("inventory full");
+		}
+
+		string pickedId = item.Pickup();
+		if (string.IsNullOrEmpty(pickedId))
+		{
+			return InteractionResult.Fail();
+		}
+
+		Context.Inventory.AddItem(pickedId);
+		return InteractionResult.Ok(clearTarget: true);
+	}
+
+	private static string GetValidItemId(Item item)
+	{
+		string id = item.GetItem()?.Id;
+		if (!IsValidValue(id))
+		{
+			id = item.ItemId;
+		}
+
+		return IsValidValue(id) ? id : string.Empty;
+	}
+
+	private static bool IsValidValue(string value) => !string.IsNullOrEmpty(value) && value != "null";
+}
+
+public sealed class WaterInteractionHandler : IInteractionHandler
+{
+	public bool CanHandle(Node target) => target is Watersource;
+
+	public bool CanInteract(Node target, InteractionContext Context)
+		=> target is Watersource && Context.IsHolding("bottle");
+
+	public string GetPrompt(Node target, InteractionContext Context)
+		=> Context.IsHolding("bottle") ? "[E] Collect Water" : string.Empty;
+
+	public InteractionResult Interact(Node target, InteractionContext Context)
+	{
+		if (Context.Inventory == null)
+		{
+			return InteractionResult.Fail();
+		}
+
+		if (!Context.IsHolding("bottle"))
+		{
+			return InteractionResult.Fail();
+		}
+
+		if (!Context.Inventory.CanAddItem("waterbottle"))
+		{
+			return InteractionResult.Fail("inventory full");
+		}
+
+		if (!Context.Inventory.RemoveItem("bottle", 1))
+		{
+			return InteractionResult.Fail();
+		}
+
+		if (!Context.Inventory.AddItem("waterbottle", 1))
+		{
+			Context.Inventory.AddItem("bottle", 1);
+			return InteractionResult.Fail("Inventory full");
+		}
+		return InteractionResult.Ok();
+	}
+}
+
 public partial class Interaction : Node
 {
-	public NodePath PickupRayPath = new NodePath("../Head/Camera/PickupRay");
-	public NodePath InventoryPath = new NodePath("../Inventory");
-	public NodePath SurvivalSystemPath = new NodePath("../SurvivalSystem");
-	public NodePath PromptLabelPath = new NodePath("../HUD/InteractionPrompt");
+	[Export] public NodePath PickupRayPath { get; set; } = new NodePath("../Head/Camera/PickupRay");
+	[Export] public NodePath InventoryPath { get; set; } = new NodePath("../Inventory");
+	[Export] public NodePath SurvivalSystemPath { get; set; } = new NodePath("../SurvivalSystem");
+	[Export] public NodePath PromptPath { get; set; } = new NodePath("../HUD/InteractionPrompt");
+	[Export] public float FeedbackDuration { get; set; } = 1.5f;
 
-	// Imports
 	private RayCast3D PickupRay;
 	private Inventory InventorySystem;
 	private SurvivalSystem SurvivalSystem;
 	private Label PromptLabel;
-	private Item CurrentTarget;
+
+	private InteractionContext Context;
+
+	private readonly List<IInteractionHandler> Handlers = new();
+	private readonly Dictionary<string, Action<ItemFormat, InteractionContext>> ConsumeEffects = new(StringComparer.OrdinalIgnoreCase);
+
+	private Node CurrentTarget;
+	private IInteractionHandler CurrentHandler;
+	private float FeedbackTimer;
 
 	public override void _Ready()
 	{
 		PickupRay = GetNodeOrNull<RayCast3D>(PickupRayPath);
 		InventorySystem = GetNodeOrNull<Inventory>(InventoryPath);
 		SurvivalSystem = GetNodeOrNull<SurvivalSystem>(SurvivalSystemPath);
-		PromptLabel = GetNodeOrNull<Label>(PromptLabelPath);
+		PromptLabel = GetNodeOrNull<Label>(PromptPath);
 
-		if (InventorySystem == null)
+		if (PickupRay == null || InventorySystem  == null || SurvivalSystem == null)
 		{
-			GD.PushWarning("Interaction: Inventory not found.");
+			GD.PushWarning("Interaction: inventory, pickup or survivalsystem is not found");
 		}
 
-		if (PromptLabel != null)
+		Context = new InteractionContext(InventorySystem, SurvivalSystem);
+
+		RegisterDefaultHandlers();
+		RegisterDefaultConsumeEffects();
+		SetPrompt(string.Empty);
+	}
+
+	private void RegisterDefaultHandlers()
+	{
+		Handlers.Add(new InteractableNodeHandler());
+		Handlers.Add(new ItemInteractionHandler());
+		Handlers.Add(new WaterInteractionHandler());
+	}
+
+	private void RegisterDefaultConsumeEffects()
+	{
+		ConsumeEffects["toxicity"] = (item, Context) =>
 		{
-			PromptLabel.Visible = false;
+			Context.Survival?.GiveToxicity(0);
+		};
+	}
+
+	public void RegisterHandler(IInteractionHandler handler)
+	{
+		if (handler != null && !Handlers.Contains(handler))
+		{
+			Handlers.Insert(0, handler);
+		}
+	}
+
+	public void RegisterConsumeEffect(string effectId, Action<ItemFormat, InteractionContext> effect)
+	{
+		if (!string.IsNullOrWhiteSpace(effectId) && effect != null)
+		{
+			ConsumeEffects[effectId] = effect;
 		}
 	}
 
 	public override void _PhysicsProcess(double delta)
 	{
-		UpdatePickupTarget();
+		if (FeedbackTimer > 0f)
+		{
+			FeedbackTimer -= (float)delta;
+		}
+
+		if (Input.MouseMode != Input.MouseModeEnum.Captured)
+		{
+			ClearTarget(clearFeedback: true);
+			return;
+		}
+
+		UpdateTarget();
 	}
 
 	public override void _Input(InputEvent @event)
@@ -52,24 +281,18 @@ public partial class Interaction : Node
 			return;
 		}
 
-		if (@event.IsActionPressed("interact") && CurrentTarget != null && IsInstanceValid(CurrentTarget))
+		if (@event.IsActionPressed("interact"))
 		{
-			TryPickup(CurrentTarget);
-
+			TryInteract();
 		}
 
 		if (@event.IsActionPressed("consume"))
 		{
-			TryEating();
+			TryConsume();
 		}
 	}
 
-	// ------------ //
-	//    PICKUP    //
-	// ------------ //
-
-
-	private void UpdatePickupTarget()
+	private void UpdateTarget()
 	{
 		if (PickupRay == null || !PickupRay.IsColliding())
 		{
@@ -77,146 +300,154 @@ public partial class Interaction : Node
 			return;
 		}
 
-		GodotObject collider = PickupRay.GetCollider();
-		Node target = collider as Node;
-
-		// Resolve Area3D parent
-		if (target is Area3D area)
-			target = area.GetParent();
-
-		if (target == null || !GodotObject.IsInstanceValid(target))
+		Node target = ResolveTargetNode(PickupRay.GetCollider());
+		if (target == null || !IsInstanceValid(target))
 		{
 			ClearTarget();
 			return;
 		}
 
-		// ITEM
-		if (target is Item item)
+		IInteractionHandler handler = FindHandler(target);
+		if (handler == null || !handler.CanInteract(target, Context))
 		{
-			CurrentTarget = item;
-
-			ItemFormat data = item.GetItem();
-			string itemName = data?.Name;
-
-			if (PromptLabel != null)
-			{
-				PromptLabel.Visible = true;
-				PromptLabel.Text =
-					!string.IsNullOrEmpty(itemName) && itemName != "null"
-					? $"[E] {itemName}"
-					: "";
-			}
-
+			ClearTarget();
 			return;
 		}
 
-		// WATER
-		var type = target.GetType();
+		CurrentTarget = target;
+		CurrentHandler = handler;
 
-		var waterProperty = type.GetProperty("IsWater");
-		var waterMethod = type.GetMethod("IsWater");
-
-		bool isWater = false;
-
-		if (waterProperty != null)
-			isWater = (bool)waterProperty.GetValue(target);
-
-		else if (waterMethod != null)
-			isWater = (bool)waterMethod.Invoke(target, null);
-
-		if (isWater)
+		if (FeedbackTimer <= 0f)
 		{
-			InventorySlot selectedSlot = InventorySystem?.GetSelectedItem();
-
-			if (selectedSlot == null ||
-				selectedSlot.IsEmpty ||
-				selectedSlot.Item?.Id != "bottle")
-			{
-				ClearTarget();
-				return;
-			}
-
-			CurrentTarget = null;
-
-			if (PromptLabel != null)
-			{
-				PromptLabel.Visible = true;
-				PromptLabel.Text = "[E] Collect Water";
-			}
-
-			return;
+			string prompt = handler.GetPrompt(target, Context);
+			SetPrompt(prompt);
 		}
-
-		ClearTarget();
 	}
-	private void TryFilling()
+
+	private static Node ResolveTargetNode(GodotObject collider)
 	{
-		InventorySystem.RemoveItem("bottle");
-		InventorySystem.AddItem("waterbottle");
+		if (collider is not Node node)
+		{
+			return null;
+		}
+
+		if (node is IInteractable || node is Item || node is Watersource)
+		{
+			return node;
+		}
+
+		if (node is Area3D area)
+		{
+			return area.GetParent();
+		}
+
+		return node;
 	}
 
-
-	private void TryPickup(Item targetItem)
+	private IInteractionHandler FindHandler(Node target)
 	{
-		if (InventorySystem == null)
+		for (int i = 0; i < Handlers.Count; i++)
 		{
-			return;
-		}
-
-		ItemFormat data = targetItem.GetItem();
-		string itemId = data?.Id ?? targetItem.ItemId;
-
-		if (string.IsNullOrEmpty(itemId) || itemId == "null")
-		{
-			return;
-		}
-
-		if (!InventorySystem.CanAddItem(itemId))
-		{
-			if (PromptLabel != null)
+			if (Handlers[i].CanHandle(target))
 			{
-				PromptLabel.Text = "Inventory full";
-				PromptLabel.Visible = true;
+				return Handlers[i];
 			}
-			return;
 		}
 
-		string pickedId = targetItem.Pickup();
-		if (!string.IsNullOrEmpty(pickedId))
-		{
-			InventorySystem.AddItem(pickedId);
-		}
-
-		ClearTarget();
+		return null;
 	}
 
-	private void ClearTarget()
+	private void TryInteract()
+	{
+		if (CurrentTarget == null || CurrentHandler == null || !IsInstanceValid(CurrentTarget))
+		{
+			ClearTarget();
+			return;
+		}
+
+		if (!CurrentHandler.CanInteract(CurrentTarget, Context))
+		{
+			ClearTarget();
+			return;
+		}
+
+		InteractionResult result = CurrentHandler.Interact(CurrentTarget, Context);
+
+		if (!string.IsNullOrEmpty(result.Message))
+		{
+			showFeedback(result.Message);
+		}
+
+		if (result.ClearTarget)
+		{
+			ClearTarget();
+		}
+	}
+
+	private void ClearTarget(bool clearFeedback = false)
 	{
 		CurrentTarget = null;
-		if (PromptLabel != null)
+		CurrentHandler = null;
+
+		if (clearFeedback)
 		{
-			PromptLabel.Visible = false;
+			FeedbackTimer = 0f;
+		}
+
+		if (FeedbackTimer <= 0f)
+		{
+			SetPrompt(string.Empty);
 		}
 	}
 
-	// ------------ //
-	//    EATING    //
-	// ------------ //
-
-	private void TryEating()
+	private void showFeedback(string message)
 	{
-		InventorySlot SelectedSlot = InventorySystem.GetSelectedItem();
-		ItemFormat item = SelectedSlot.Item;
+		FeedbackTimer = Math.Max(0f, FeedbackDuration);
+		SetPrompt(message);
+	}
 
-		if (item.Category == "food")
+	private void SetPrompt(string text)
+	{
+		if (PromptLabel == null)
 		{
-			if (item.Effects == "toxicity")
-			{
-				SurvivalSystem.GiveToxicity(1);
-			}
-			
-			SurvivalSystem.AddNutrition((int)item.Nutrition);
-			InventorySystem.RemoveItem(item.Id, 1);
+			return;
 		}
+
+		bool hasText = !string.IsNullOrEmpty(text);
+		PromptLabel.Text = hasText ? text : string.Empty;
+		PromptLabel.Visible = hasText;
+	}
+
+	private void TryConsume()
+	{
+		if (InventorySystem == null || SurvivalSystem == null)
+		{
+			return;
+		}
+
+		InventorySlot selectedSlot = InventorySystem.GetSelectedItem();
+
+		if (selectedSlot == null || selectedSlot.IsEmpty || selectedSlot.Item == null)
+		{
+			return;
+		}
+
+		ItemFormat item = selectedSlot.Item; 
+		if (!string.Equals(item.Category, "food", StringComparison.OrdinalIgnoreCase))
+		{
+			return;
+		}
+
+		int nutrition = item.Nutrition ?? 0;
+		if (nutrition > 0)
+		{
+			SurvivalSystem.AddNutrition(nutrition);
+		}
+
+		if (!string.IsNullOrEmpty(item.Effects) && ConsumeEffects.TryGetValue(item.Effects, out Action<ItemFormat, InteractionContext> effect))
+		{
+			effect(item, Context);
+		}
+		InventorySystem.RemoveItem(item.Id, 1);
 	}
 }

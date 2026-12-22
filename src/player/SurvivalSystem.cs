@@ -30,17 +30,45 @@ public partial class SurvivalSystem : Node
 	private float MinimumHealthReserved = 1f;
 	private Timer node_Timer;
 
+	[Export] public float REGENERATION_SPEED = 1.0f;
+	[Export] public float HUNGER_FOR_REGEN = 1.0f;
+
 	[Signal]
 	public delegate void PlayerDiedEventHandler();
 
-    public override void _Process(double delta)
+	bool IsDead = false;
+
+	public override void _Process(double delta)
 	{
-		if (GetHealth() == 0.0f)
+		if (Health <= 0.0f)
 		{
-			EmitSignal(SignalName.PlayerDied);
+			if (!IsDead)
+			{
+				IsDead = true;
+				EmitSignal(SignalName.PlayerDied);
+			}
+
+			return;
+		}
+
+		if (Health < 100f && Hunger > 0f)
+		{
+			TryRegeneration((float)delta);
 		}
 	}
 
+	public void TryRegeneration(float delta)
+	{
+		if (Health >= 100f || Hunger <= 0f)
+			return;
+
+		float restored = Mathf.Min(
+			REGENERATION_SPEED * delta,
+			100f - Health
+		);
+
+		Health += restored;
+	}
 
 	public float GetHealth()
 	{
@@ -78,26 +106,28 @@ public partial class SurvivalSystem : Node
 
 	public void PerformedAction(ACTION action, float delta)
 	{
+		float staminaCost = 0f;
 		if (action == ACTION.Sprint)
 		{
-			Stamina -= 10f * delta;
-		} else if (action == ACTION.Jump)
-		{
-			Stamina -= 10;
+			staminaCost = 10f * delta;
 		}
-		Stamina = Mathf.Clamp(Stamina, 0f, 100f);
+		else if (action == ACTION.Jump)
+		{
+			staminaCost = 10f;
+		}
+
+		float hungerCost = staminaCost / 5f;
+		Stamina = Mathf.Clamp(Stamina - staminaCost, 0f, 100f);
+		Hunger = Mathf.Max(Hunger - hungerCost, 0f);
 	}
 
 	public void RestoreStamina(float delta)
 	{
-		if (Hunger > 0f && Stamina < 100f)
-		{
-			float restored = Mathf.Min(10f * delta, 100f - Stamina);
-			float hungerCost = restored / 5f;
+		if (Hunger <= 0f || Stamina >= 100f)
+			return;
 
-			Stamina += restored;
-			Hunger = Mathf.Max(0f, Hunger - hungerCost);
-		}
+		float restored = Mathf.Min(10f * delta, 100f - Stamina);
+		Stamina = Mathf.Min(Stamina + restored, 100f);
 	}
 
 	public void AddNutrition(int nutrition)

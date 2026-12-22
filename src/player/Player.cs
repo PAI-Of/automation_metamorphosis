@@ -110,7 +110,7 @@ public partial class Player : CharacterBody3D
 		{
 			currentSpeed = CROUCH_SPEED;
 		}
-		else if (canMove && Input.IsActionPressed("sprint"))
+		else if (canMove && Input.IsActionPressed("sprint") && Direction != Vector3.Zero)
 		{
 			SurvivalSystem.PerformedAction(SurvivalSystem.ACTION.Sprint, (float)delta);
 			if (SurvivalSystem.GetStamina() > 20.0f){
