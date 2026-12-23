@@ -444,10 +444,11 @@ public partial class Interaction : Node
 			SurvivalSystem.AddNutrition(nutrition);
 		}
 
-		if (!string.IsNullOrEmpty(item.Effects) && ConsumeEffects.TryGetValue(item.Effects, out Action<ItemFormat, InteractionContext> effect))
+		if (item.Effects == "toxicity")
 		{
-			effect(item, Context);
+			SurvivalSystem.GiveToxicity(1);
 		}
+		
 		InventorySystem.RemoveItem(item.Id, 1);
 	}
 }

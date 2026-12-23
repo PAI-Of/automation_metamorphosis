@@ -141,10 +141,10 @@ public partial class SurvivalSystem : Node
 		Toxicity = Mathf.Clamp(Toxicity + level, 0, 4);
 
 		/* revised Toxicity System: 
+			- Faster hunger consumption 
 			- Movement Distraction
 			- Vigellente
 			- Deathcall
-			- Faster hunger consumption 
 		*/
 	}
 
