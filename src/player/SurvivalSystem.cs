@@ -29,6 +29,7 @@ public partial class SurvivalSystem : Node
 	private float ToxicityDamage = 0f;
 	private float MinimumHealthReserved = 1f;
 	private Timer node_Timer;
+	float Starvation = 1.0f; // 1.25 if toxicity >= 1 | Bad health requires more food!
 
 	[Export] public float REGENERATION_SPEED = 1.0f;
 	[Export] public float HUNGER_FOR_REGEN = 1.0f;
@@ -49,6 +50,11 @@ public partial class SurvivalSystem : Node
 			}
 
 			return;
+		}
+
+		if (Toxicity >= 1)
+		{
+			Starvation = 1.25f;
 		}
 
 		if (Health < 100f && Hunger > 0f)
@@ -116,7 +122,7 @@ public partial class SurvivalSystem : Node
 			staminaCost = 10f;
 		}
 
-		float hungerCost = staminaCost / 5f;
+		float hungerCost = staminaCost / 5f * Starvation;
 		Stamina = Mathf.Clamp(Stamina - staminaCost, 0f, 100f);
 		Hunger = Mathf.Max(Hunger - hungerCost, 0f);
 	}
