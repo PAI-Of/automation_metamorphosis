@@ -19,13 +19,18 @@ public partial class Player : CharacterBody3D
 	private CollisionShape3D Shape;
 	private CollisionShape3D CrouchShape;
 	private InventoryUI InventoryOverlay;
+	private HotbarUI Hotbar;
+	private SurvivalHud SurvivalHud;
+	private Label InteractionPrompt;
+	private Node InteractionNode;
 
 	private SurvivalSystem SurvivalSystem;
 
 	private readonly RandomNumberGenerator RNG = new();
 
 	private float Pitch = 0.0f;
-	private bool IsCrouching = false; 
+	private bool IsCrouching = false;
+	private bool IsDead = false;
 	private float CurrentHeadY;
 
 	private float DistractionCooldown = 0.0f;
@@ -37,8 +42,18 @@ public partial class Player : CharacterBody3D
 		Head = GetNode<Node3D>("Head");
 		Shape = GetNode<CollisionShape3D>("Standing");
 		CrouchShape = GetNode<CollisionShape3D>("Crouching");
-		InventoryOverlay = GetNodeOrNull<InventoryUI>("InventoryOverlay");
+		InventoryOverlay = GetNodeOrNull<InventoryUI>("HUD/InventoryOverlay");
+		Hotbar = GetNodeOrNull<HotbarUI>("HUD/HotbarUI");
+		SurvivalHud = GetNodeOrNull<SurvivalHud>("HUD/SurvivalHUD");
+		InteractionPrompt = GetNodeOrNull<Label>("HUD/InteractionPrompt");
+		InteractionNode = GetNodeOrNull<Node>("Interaction");
 		SurvivalSystem = GetNode<SurvivalSystem>("SurvivalSystem");
+
+		SurvivalSystem.PlayerDied += OnPlayerDied;
+		if (SurvivalHud != null)
+		{
+			SurvivalHud.RespawnRequested += Respawn;
+		}
 
 		RNG.Randomize();
 
@@ -46,9 +61,90 @@ public partial class Player : CharacterBody3D
 		Input.MouseMode = Input.MouseModeEnum.Captured;
 	}
 
+	public override void _ExitTree()
+	{
+		if (SurvivalSystem != null && IsInstanceValid(SurvivalSystem))
+			SurvivalSystem.PlayerDied -= OnPlayerDied;
+
+		if (SurvivalHud != null && IsInstanceValid(SurvivalHud))
+			SurvivalHud.RespawnRequested -= Respawn;
+	}
+
+	private void OnPlayerDied()
+	{
+		IsDead = true;
+		Velocity = Vector3.Zero;
+		DistractionTotal = Vector3.Zero;
+		DistractionApplied = Vector3.Zero;
+		DistractionTimer = 0.0f;
+		DistractionCooldown = 0.0f;
+
+		if (InventoryOverlay != null)
+		{
+			InventoryOverlay.Visible = false;
+			InventoryOverlay.ProcessMode = ProcessModeEnum.Disabled;
+		}
+
+		if (Hotbar != null)
+		{
+			Hotbar.Visible = false;
+			Hotbar.ProcessMode = ProcessModeEnum.Disabled;
+		}
+
+		if (InteractionPrompt != null)
+		{
+			InteractionPrompt.Visible = false;
+		}
+
+		if (InteractionNode != null)
+		{
+			InteractionNode.ProcessMode = ProcessModeEnum.Disabled;
+		}
+
+		Input.MouseMode = Input.MouseModeEnum.Visible;
+	}
+
+	public void Respawn()
+	{
+		IsDead = false;
+		SurvivalSystem.Reset();
+
+		GlobalPosition = new Vector3(0.0f, 1.0f, 0.0f);
+		Velocity = Vector3.Zero;
+		Rotation = Vector3.Zero;
+		Pitch = 0.0f;
+		Head.Rotation = Vector3.Zero;
+		IsCrouching = false;
+		CurrentHeadY = CAM_Y;
+		Shape.Disabled = false;
+		CrouchShape.Disabled = true;
+
+		if (InventoryOverlay != null)
+		{
+			InventoryOverlay.ProcessMode = ProcessModeEnum.Inherit;
+			InventoryOverlay.Visible = false;
+		}
+
+		if (Hotbar != null)
+		{
+			Hotbar.ProcessMode = ProcessModeEnum.Inherit;
+		}
+
+		if (InteractionNode != null)
+		{
+			InteractionNode.ProcessMode = ProcessModeEnum.Inherit;
+		}
+
+		SurvivalHud?.ResetHud();
+		Input.MouseMode = Input.MouseModeEnum.Captured;
+	}
+
 	/* Handles captured mouse look input for camera yaw and pitch rotation. */
 	public override void _Input(InputEvent Event)
 	{
+		if (IsDead)
+			return;
+
 		/* Apply camera rotation only when mouse movement occurs while the cursor is captured. */
 		if (Event is InputEventMouseMotion Motion && Input.MouseMode == Input.MouseModeEnum.Captured)
 		{
@@ -61,6 +157,9 @@ public partial class Player : CharacterBody3D
 	/* Toggles mouse capture on pause only when no active UI overlay has already consumed the ESC key. */
 	public override void _UnhandledInput(InputEvent Event)
 	{
+		if (IsDead)
+			return;
+
 		/* Switch between captured and visible mouse mode when pause is pressed without an open overlay. */
 		if (Event.IsActionPressed("pause"))
 		{
@@ -127,6 +226,9 @@ public partial class Player : CharacterBody3D
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (IsDead)
+			return;
+
 		float deltaTime = (float)delta;
 		Vector3 velocity = Velocity;
 

@@ -2,13 +2,22 @@ using Godot;
 
 public partial class SurvivalHud : Control
 {
+	[Signal]
+	public delegate void RespawnRequestedEventHandler();
+
 	[Export] public NodePath SurvivalSystemPath = "../../SurvivalSystem";
+
+	public NodePath DeathScreenPath = "./DeathScreen";
+	public NodePath ToxicityVignette = "./ToxicityVignette";
 
 	private SurvivalSystem SurvivalSystem;
 	private TextureRect HealthImage;
 	private TextureProgressBar StaminaBar;
 	private TextureProgressBar HungerBar;
 	private TextureRect ToxicityImage;
+	private ColorRect Vignette;
+	private Control DeathScreenControl;
+	private Button RespawnButton;
 
 	private Texture2D[] HealthTextures = new Texture2D[5];
 	private Texture2D[] ToxicityTextures = new Texture2D[5];
@@ -21,6 +30,17 @@ public partial class SurvivalHud : Control
 		StaminaBar = GetNode<TextureProgressBar>("Stamina");
 		HungerBar = GetNode<TextureProgressBar>("Hunger");
 		ToxicityImage = GetNode<TextureRect>("Toxicity");
+		Vignette = GetNode<ColorRect>(ToxicityVignette);
+		DeathScreenControl = GetNode<Control>(DeathScreenPath);
+		RespawnButton = GetNodeOrNull<Button>("DeathScreen/RespawnButton");
+
+		DeathScreenControl.Visible = false;
+
+		SurvivalSystem.PlayerDied += DeathScreen;
+		if (RespawnButton != null)
+		{
+			RespawnButton.Pressed += OnRespawnPressed;
+		}
 
 		string[] HealthbarNames = { "lowest", "low", "median", "enough", "full" };
 		string[] ToxicityNames = { "none", "little", "unsafe", "toxic", "deathcall" };
@@ -34,6 +54,15 @@ public partial class SurvivalHud : Control
 		UpdateInterface();
 	}
 
+	public override void _ExitTree()
+	{
+		if (SurvivalSystem != null && IsInstanceValid(SurvivalSystem))
+			SurvivalSystem.PlayerDied -= DeathScreen;
+
+		if (RespawnButton != null && IsInstanceValid(RespawnButton))
+			RespawnButton.Pressed -= OnRespawnPressed;
+	}
+
 	// private float ToxicityTimer = 0f;
 	public override void _Process(double delta)
 	{
@@ -45,14 +74,38 @@ public partial class SurvivalHud : Control
 		// 	SurvivalSystem.TMP_REM_STAM(1);
 		// 	ToxicityTimer -= 1f;
 		// }
-		SurvivalSystem.PlayerDied += DeathScreen;
-		
+
+		if (DeathScreenControl.Visible)
+			return;
+
+		Vignette.Visible = SurvivalSystem.GetToxicity() >= 3;
 		UpdateInterface();
 	}
 
 	public void DeathScreen()
 	{
-		// visible / unvisible
+		HealthImage.Visible = false;
+		StaminaBar.Visible = false;
+		HungerBar.Visible = false;
+		ToxicityImage.Visible = false;
+		Vignette.Visible = false;
+		DeathScreenControl.Visible = true;
+	}
+
+	public void ResetHud()
+	{
+		DeathScreenControl.Visible = false;
+		HealthImage.Visible = true;
+		StaminaBar.Visible = true;
+		HungerBar.Visible = true;
+		ToxicityImage.Visible = true;
+		Vignette.Visible = SurvivalSystem.GetToxicity() >= 3;
+		UpdateInterface();
+	}
+
+	private void OnRespawnPressed()
+	{
+		EmitSignal(SignalName.RespawnRequested);
 	}
 
 	private void UpdateInterface()

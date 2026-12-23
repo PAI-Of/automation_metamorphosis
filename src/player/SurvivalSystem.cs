@@ -57,6 +57,11 @@ public partial class SurvivalSystem : Node
 			Starvation = 1.25f;
 		}
 
+		if (Toxicity == 4)
+		{
+			Health -= 1.0f * (float)delta;
+		}
+
 		if (Health < 100f && Hunger > 0f)
 		{
 			TryRegeneration((float)delta);
@@ -152,6 +157,16 @@ public partial class SurvivalSystem : Node
 			- Vigellente
 			- Deathcall
 		*/
+	}
+
+	public void Reset()
+	{
+		Health = 100.0f;
+		Stamina = 100.0f;
+		Hunger = 100.0f;
+		Toxicity = 0;
+		Starvation = 1.0f;
+		IsDead = false;
 	}
 
 	public (float Health, float Stamina, float Hunger, int Toxicity) GetPlayerStats()
