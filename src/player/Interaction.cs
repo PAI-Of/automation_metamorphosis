@@ -1,3 +1,4 @@
+// Target file: res://src/player/Interaction.cs
 using Godot;
 using Microsoft.VisualBasic;
 using System;
@@ -42,11 +43,19 @@ public sealed class InteractionContext
 {
 	public Inventory Inventory {get;}
 	public SurvivalSystem Survival { get;}
+	public int BaseResourceDamage { get; }
+	public int WeakToolResourceDamage { get; }
 
-	public InteractionContext(Inventory inventory, SurvivalSystem survival)
+	public InteractionContext(
+		Inventory inventory,
+		SurvivalSystem survival,
+		int baseResourceDamage = 10,
+		int weakToolResourceDamage = 25)
 	{
 		Inventory = inventory;
 		Survival = survival;
+		BaseResourceDamage = Math.Max(1, baseResourceDamage);
+		WeakToolResourceDamage = Math.Max(BaseResourceDamage, weakToolResourceDamage);
 	}
 	public InventorySlot SelectedSlot => Inventory?.GetSelectedItem();
 
@@ -56,7 +65,7 @@ public sealed class InteractionContext
 		InventorySlot slot = SelectedSlot;
 		return slot != null 
 			&& !slot.IsEmpty
-			&& string.Equals(slot.Item?.Id, itemId, StringComparison.Ordinal);
+			&& string.Equals(slot.Item?.Id, itemId, StringComparison.OrdinalIgnoreCase);
 	}
 }
 
@@ -186,6 +195,38 @@ public sealed class WaterInteractionHandler : IInteractionHandler
 	}
 }
 
+public sealed class ItemSourceInteractionHandler : IInteractionHandler
+{
+	public bool CanHandle(Node target) => target is ItemSource;
+
+	public bool CanInteract(Node target, InteractionContext Context)
+		=> target is ItemSource source && GodotObject.IsInstanceValid(source) && !source.IsDepleted;
+
+	public string GetPrompt(Node target, InteractionContext Context)
+	{
+		if (target is not ItemSource source || source.IsDepleted)
+		{
+			return string.Empty;
+		}
+
+		return $"[E] {source.Verb} {source.DisplayName} ({source.CurrentHealth}/{source.MaxHealth})";
+	}
+
+	public InteractionResult Interact(Node target, InteractionContext Context)
+	{
+		if (target is not ItemSource source || !GodotObject.IsInstanceValid(source) || source.IsDepleted)
+		{
+			return InteractionResult.Fail();
+		}
+
+		bool usingWeakTool = !string.IsNullOrWhiteSpace(source.WeakTool) && Context.IsHolding(source.WeakTool);
+		int damage = usingWeakTool ? Context.WeakToolResourceDamage : Context.BaseResourceDamage;
+
+		bool depleted = source.GiveDamage(damage);
+		return InteractionResult.Ok(clearTarget: depleted);
+	}
+}
+
 public partial class Interaction : Node
 {
 	[Export] public NodePath PickupRayPath { get; set; } = new NodePath("../Head/Camera/PickupRay");
@@ -193,6 +234,8 @@ public partial class Interaction : Node
 	[Export] public NodePath SurvivalSystemPath { get; set; } = new NodePath("../SurvivalSystem");
 	[Export] public NodePath PromptPath { get; set; } = new NodePath("../HUD/InteractionPrompt");
 	[Export] public float FeedbackDuration { get; set; } = 1.5f;
+	[Export] public int ResourceBaseDamage { get; set; } = 10;
+	[Export] public int ResourceWeakToolDamage { get; set; } = 25;
 
 	private RayCast3D PickupRay;
 	private Inventory InventorySystem;
@@ -220,7 +263,7 @@ public partial class Interaction : Node
 			GD.PushWarning("Interaction: inventory, pickup or survivalsystem is not found");
 		}
 
-		Context = new InteractionContext(InventorySystem, SurvivalSystem);
+		Context = new InteractionContext(InventorySystem, SurvivalSystem, ResourceBaseDamage, ResourceWeakToolDamage);
 
 		RegisterDefaultHandlers();
 		RegisterDefaultConsumeEffects();
@@ -232,6 +275,7 @@ public partial class Interaction : Node
 		Handlers.Add(new InteractableNodeHandler());
 		Handlers.Add(new ItemInteractionHandler());
 		Handlers.Add(new WaterInteractionHandler());
+		Handlers.Add(new ItemSourceInteractionHandler());
 	}
 
 	private void RegisterDefaultConsumeEffects()
@@ -331,7 +375,7 @@ public partial class Interaction : Node
 			return null;
 		}
 
-		if (node is IInteractable || node is Item || node is Watersource)
+		if (node is IInteractable || node is Item || node is Watersource || node is ItemSource)
 		{
 			return node;
 		}

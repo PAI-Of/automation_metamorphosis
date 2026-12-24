@@ -1,0 +1,23 @@
+{
+    "id": "string",
+    "verb": "string",
+    "model": "string",
+    "health": "int",
+    "drops": [
+        {
+            "itemid": "string",
+            "chance": "int",
+            "min": "int",
+            "max": "int"
+        },
+        {
+            "itemid": "string",
+            "chance": "int",
+            "min": "int",
+            "max": "int"
+        }
+    ],
+    "weak_tool": "string", 
+    "respawn_time": "int",
+    "collision_margin": "float"
+}
