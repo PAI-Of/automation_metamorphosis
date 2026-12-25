@@ -176,4 +176,9 @@ public partial class Item : Node3D
 		}
 		return data;
 	}
+
+	public (Vector3 position, string type) GetItemObject()
+	{
+		return (GlobalPosition, ItemId);
+	}
 }

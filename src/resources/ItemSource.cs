@@ -449,4 +449,9 @@ public partial class ItemSource : StaticBody3D
 			return null;
 		}
 	}
+
+	public (Vector3 position, string sourceId) GetItemSourceObject()
+	{
+		return (GlobalPosition, SourceData.Id);
+	}
 }
