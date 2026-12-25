@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://besb1dbinrk1v"]
+
+[ext_resource type="Texture2D" uid="uid://cj16nou2rbmmm" path="res://assets/interface/titlemenu/BackdropTexture.png" id="1_uq0u2"]
+[ext_resource type="Texture2D" uid="uid://d0o352wagc587" path="res://assets/interface/titlemenu/ButtonTexture.png" id="2_6fd6r"]
+[ext_resource type="FontFile" uid="uid://cj38n8amnaj1v" path="res://assets/fonts/special_elite.ttf" id="3_6fd6r"]
+[ext_resource type="PackedScene" uid="uid://dropud807ylft" path="res://scenes/load_world.tscn" id="4_5gwla"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_uq0u2"]
+font = ExtResource("3_6fd6r")
+font_size = 23
+
+[node name="WorldSelector" type="Control" unique_id=1702238269]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="TextureRect" parent="." unique_id=1965508378]
+layout_mode = 0
+offset_right = 1150.0
+offset_bottom = 650.0
+texture = ExtResource("1_uq0u2")
+
+[node name="CreateWorld" type="TextureButton" parent="." unique_id=1372320913]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 92.0
+offset_right = 320.0
+offset_bottom = 141.0
+texture_normal = ExtResource("2_6fd6r")
+
+[node name="Label" type="Label" parent="CreateWorld" unique_id=1322361163]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.21400002
+anchor_top = 0.26500002
+anchor_right = 0.80600005
+anchor_bottom = 0.735
+offset_left = 0.07199478
+offset_top = 0.01499939
+offset_right = -0.11201477
+offset_bottom = 0.9850006
+text = "Create World"
+label_settings = SubResource("LabelSettings_uq0u2")
+
+[node name="LoadWorld" parent="." unique_id=125335392 instance=ExtResource("4_5gwla")]
+layout_mode = 0

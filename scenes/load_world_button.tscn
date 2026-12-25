@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://jw3rqdrl28n0"]
+
+[ext_resource type="Texture2D" uid="uid://dj4m1tbr42eaq" path="res://assets/interface/titlemenu/LongTexture.png" id="1_rlj35"]
+[ext_resource type="FontFile" uid="uid://cj38n8amnaj1v" path="res://assets/fonts/special_elite.ttf" id="2_106jf"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_6fd6r"]
+font = ExtResource("2_106jf")
+font_size = 25
+
+[node name="LoadWorld" type="TextureButton" unique_id=125335392]
+visible = false
+offset_left = 72.0
+offset_top = 197.0
+offset_right = 847.0
+offset_bottom = 272.0
+texture_normal = ExtResource("1_rlj35")
+
+[node name="Label" type="Label" parent="." unique_id=1947423006]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.018000001
+anchor_top = 0.147
+anchor_right = 0.19700001
+anchor_bottom = 0.49300003
+offset_left = 0.049999237
+offset_top = -0.024999619
+offset_right = 0.32499695
+offset_bottom = 0.024997711
+text = "World Name"
+label_settings = SubResource("LabelSettings_6fd6r")
