@@ -1,7 +1,7 @@
 {
     "id": "Tree",
     "verb": "Slash",
-    "model": "res://assets/mesh/oak_tree.glb",
+    "model": "res://assets/mesh/resources/tree.glb",
     "health": 100,
     "drops": [
         {
