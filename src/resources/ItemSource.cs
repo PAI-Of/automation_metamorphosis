@@ -51,7 +51,6 @@ public class ResourceSourceFormat
 
 public partial class ItemSource : StaticBody3D
 {
-	private const string ResourceGroup = "resources";
 	private const string ResourceDataDir = "res://assets/resources";
 	private const string ItemScenePath = "res://scenes/item.tscn";
 	private const float DefaultCollisionMargin = 0.1f;
@@ -86,7 +85,7 @@ public partial class ItemSource : StaticBody3D
 
 	public override void _Ready()
 	{
-		AddToGroup(ResourceGroup);
+		AddToGroup("item_source");
 		RNG.Randomize();
 		CollisionShape = GetNodeOrNull<CollisionShape3D>("Shape");
 		
@@ -453,5 +452,19 @@ public partial class ItemSource : StaticBody3D
 	public (Vector3 position, string sourceId) GetItemSourceObject()
 	{
 		return (GlobalPosition, SourceData.Id);
+	}
+
+	public float GetRespawnTimer()
+	{
+		return RespawnTimer;
+	}
+
+	public void ApplyState(int currentHealth, bool isDepleted, float respawnTimer)
+	{
+		CurrentHealth = Mathf.Clamp(currentHealth, 0, MaxHealth);
+		IsDepleted = isDepleted;
+		RespawnTimer = Mathf.Max(0.0f, respawnTimer);
+		UpdateHealthLabel();
+		ApplyActiveState();
 	}
 }

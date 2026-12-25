@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://b7y8lbhp6qlyw"]
 
-[ext_resource type="Script" path="res://src/resources/ItemSource.cs" id="1_itemsrc"]
+[ext_resource type="Script" uid="uid://bce7fjpqjklab" path="res://src/resources/ItemSource.cs" id="1_itemsrc"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mcb2l"]
 
-[node name="ItemSource" type="StaticBody3D" unique_id=472821978]
+[node name="ItemSource" type="StaticBody3D" unique_id=472821978 groups=["item_source"]]
 script = ExtResource("1_itemsrc")
 
 [node name="Shape" type="CollisionShape3D" parent="." unique_id=1149966729]

@@ -33,6 +33,7 @@ enabled=PackedStringArray("res://addons/godot_super-wakatime/plugin.cfg")
 
 player="The only player."
 item="ITEM!!"
+item_source="A source of item. "
 
 [input]
 

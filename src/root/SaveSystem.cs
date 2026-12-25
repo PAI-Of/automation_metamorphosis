@@ -196,12 +196,28 @@ public partial class SaveSystem : Node
 
 		return entry;
 	}
+	private WorldSourcesFileData CollectItemSources(){
+		var file = new WorldSourcesFileData();
+
+		foreach (Node node in GetTree().GetNodesInGroup("item_source"))
+		{
+			if (node is not ItemSource source || string.IsNullOrWhiteSpace(source.SourceId))
+				continue;
+			(Vector3 position, _) = source.GetItemSourceObject();
+			file.Sources.Add(new SourceEntryData
+			{
+				Id = source.SourceId, // File key (e.g. "tree"), case-safe
+				Position = SaveRules.ToPosArray(position),
+				CurrentHealth = source.CurrentHealth,
+				IsDepleted = source.IsDepleted,
+				RespawnTimer = source.GetRespawnTimer()
+			});
+		}
+		return file;
+	}
 
 	private static int CollectPlayerStats(Node3D player){
 		return 1;
 	}
 
-	private int CollectItemSources(){
-		return 1;
-	}
 }
