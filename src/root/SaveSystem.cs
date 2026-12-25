@@ -1,10 +1,8 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Data.Common;
 using System.IO;
 using System.Text.Json;
-using System.Threading.Tasks.Dataflow;
 
 public partial class SaveSystem : Node
 {
@@ -15,6 +13,8 @@ public partial class SaveSystem : Node
 		WriteIndented = true
 	};
 
+	public static string PendingWorldName { get; set; }
+
 	[Export] public string WorldName = "default";
 	[Export] public float AutoSaveIntervalSeconds = 30.0f;
 
@@ -22,7 +22,13 @@ public partial class SaveSystem : Node
 
 	public override void _Ready()
 	{
-		Callable.From(() => SaveWorld()).CallDeferred();
+		if (!string.IsNullOrWhiteSpace(PendingWorldName))
+		{
+			WorldName = PendingWorldName.Trim();
+			PendingWorldName = null;
+		}
+
+		Callable.From(InitializeWorld).CallDeferred();
 
 		if (AutoSaveIntervalSeconds > 0.0f)
 		{
@@ -35,6 +41,19 @@ public partial class SaveSystem : Node
 			};
 			AutoSaveTimer.Timeout += OnAutoSaveTimeout;
 			AddChild(AutoSaveTimer);
+		}
+	}
+
+	private void InitializeWorld()
+	{
+		string metaAbsPath = ProjectSettings.GlobalizePath($"{GetWorldDir(WorldName)}/world.json");
+		if (File.Exists(metaAbsPath))
+		{
+			LoadWorld(WorldName);
+		}
+		else
+		{
+			SaveWorld(WorldName);
 		}
 	}
 
@@ -240,5 +259,67 @@ public partial class SaveSystem : Node
 		}
 
 		return data;
+	}
+
+	public bool LoadWorld(string worldName = null)
+	{
+		string targetName = string.IsNullOrWhiteSpace(worldName) ? WorldName : worldName.Trim();
+		string worldDir = GetWorldDir(targetName);
+
+		WorldMetaData meta = ReadJson<WorldMetaData>($"{worldDir}/world.json");
+		if (meta == null)
+		{
+			GD.PushWarning($"WorldSave: Save '{targetName}' not found at '{worldDir}'.");
+			return false;
+		}
+
+		WorldName = meta.Name;
+
+		Node3D player = GetTree().GetFirstNodeInGroup("player") as Node3D;
+
+		InventoryFileData inventoryData = ReadJson<InventoryFileData>($"{worldDir}/player/inventory.json");
+		Inventory inventory = player?.GetNodeOrNull<Inventory>("Inventory");
+		if (inventory != null && inventoryData != null)
+		{
+			inventory.ApplySaveData(inventoryData);
+		}
+		return true;
+	}
+
+
+	public static string[] ListWorlds()
+	{
+		string absRoot = ProjectSettings.GlobalizePath(SaveRootDir);
+		if (!Directory.Exists(absRoot))
+			return Array.Empty<string>();
+
+		var valid = new List<string>();
+		foreach (string dir in Directory.GetDirectories(absRoot))
+		{
+			if (File.Exists(Path.Combine(dir, "world.json")))
+				valid.Add(Path.GetFileName(dir));
+		}
+
+		return valid.ToArray();
+	}
+
+	private static T ReadJson<T>(string userPath) where T : class
+	{
+		if (!Godot.FileAccess.FileExists(userPath))
+			return null;
+
+		using var file = Godot.FileAccess.Open(userPath, Godot.FileAccess.ModeFlags.Read);
+		if (file == null)
+			return null;
+
+		try
+		{
+			return JsonSerializer.Deserialize<T>(file.GetAsText(), JsonOptions);
+		}
+		catch (JsonException ex)
+		{
+			GD.PushError($"WorldSave: Invalid JSON in '{userPath}': {ex.Message}");
+			return null;
+		}
 	}
 }

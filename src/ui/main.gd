@@ -1,7 +1,7 @@
 extends Control
 
 func _on_play_button_button_down() -> void:
-	var err := get_tree().change_scene_to_file("res://scenes/world.tscn")
+	var err := get_tree().change_scene_to_file("res://scenes/world_selector.tscn")
 	if err != OK:
 		push_error("Failed to change scene: %s" % err)
 

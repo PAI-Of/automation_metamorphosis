@@ -545,4 +545,77 @@ public partial class Inventory : Node
 
 		EmitSignal(SignalName.InventoryChanged);
 	}
+	
+	public void ApplySaveData(InventoryFileData data)
+	{
+		EnsureInitialized();
+
+		for (int i = 0; i < Slots.Length; i++)
+			Slots[i] = new InventorySlot { Slot = i };
+
+		for (int i = 0; i < HotbarSlots.Length; i++)
+			HotbarSlots[i] = new InventorySlot { Slot = i };
+
+		for (int i = 0; i < ArmorSlotNames.Length; i++)
+			ArmorSlots[ArmorSlotNames[i]] = new InventorySlot { Slot = i };
+
+		if (data != null)
+		{
+			RestoreSlotArray(Slots, data.MainSlots);
+			RestoreSlotArray(HotbarSlots, data.HotbarSlots);
+
+			if (data.ArmorSlots != null)
+			{
+				foreach (var kvp in data.ArmorSlots)
+				{
+					if (ArmorSlots.ContainsKey(kvp.Key) && kvp.Value != null)
+					{
+						InventorySlot restored = BuildSlotFromSave(kvp.Value, ArmorSlots[kvp.Key].Slot);
+						if (restored != null)
+							ArmorSlots[kvp.Key] = restored;
+					}
+				}
+			}
+			SelectedHotbarIndex = Mathf.Clamp(data.SelectedHotbarIndex, 0, HotbarSlotCount - 1);
+		}
+
+		EmitSignal(SignalName.InventoryChanged);
+		EmitSignal(SignalName.HotbarSelectionChanged);
+	}
+
+	private void RestoreSlotArray(InventorySlot[] target, List<InventorySlotSaveData> saved)
+	{
+		if (saved == null)
+			return;
+
+		foreach (InventorySlotSaveData entry in saved)
+		{
+			if (entry == null || entry.Slot < 0 || entry.Slot >= target.Length)
+				continue;
+
+			InventorySlot built = BuildSlotFromSave(entry, entry.Slot);
+			if (built != null)
+				target[entry.Slot] = built;
+		}
+	}
+
+	private InventorySlot BuildSlotFromSave(InventorySlotSaveData entry, int slotIndex)
+	{
+		if (string.IsNullOrWhiteSpace(entry.Id) || !ItemExists(entry.Id, out ItemFormat canonical))
+			return null;
+
+		ItemFormat item = canonical.Clone(); 
+		if (entry.Data != null && SaveRules.IsSpecialCategory(item.Category))
+		{
+			item.Durability = entry.Data.Durability;
+			item.Effects = entry.Data.Effects;
+		}
+
+		return new InventorySlot
+		{
+			Slot = slotIndex,
+			Item = item,
+			Count = Math.Clamp(entry.Count, 1, Math.Max(1, item.MaxStack))
+		};
+	}
 }

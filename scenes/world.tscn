@@ -35,7 +35,7 @@ shadow_enabled = true
 
 [node name="Platform" type="CSGBox3D" parent="." unique_id=1944716007]
 use_collision = true
-size = Vector3(40, 1, 40)
+size = Vector3(40, 1, 120)
 
 [node name="Resources" type="Node3D" parent="." unique_id=137828748]
 script = ExtResource("1_4wyf3")

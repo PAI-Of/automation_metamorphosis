@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://besb1dbinrk1v"]
 
+[ext_resource type="Script" path="res://src/ui/WorldSelector.cs" id="0_ws"]
 [ext_resource type="Texture2D" uid="uid://cj16nou2rbmmm" path="res://assets/interface/titlemenu/BackdropTexture.png" id="1_uq0u2"]
 [ext_resource type="Texture2D" uid="uid://d0o352wagc587" path="res://assets/interface/titlemenu/ButtonTexture.png" id="2_6fd6r"]
 [ext_resource type="FontFile" uid="uid://cj38n8amnaj1v" path="res://assets/fonts/special_elite.ttf" id="3_6fd6r"]
-[ext_resource type="PackedScene" uid="uid://dropud807ylft" path="res://scenes/load_world.tscn" id="4_5gwla"]
+[ext_resource type="PackedScene" uid="uid://jw3rqdrl28n0" path="res://scenes/load_world_button.tscn" id="4_5gwla"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_uq0u2"]
 font = ExtResource("3_6fd6r")
@@ -16,6 +17,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("0_ws")
+LoadWorldButtonScene = ExtResource("4_5gwla")
 
 [node name="Backdrop" type="TextureRect" parent="." unique_id=1965508378]
 layout_mode = 0
@@ -45,5 +48,31 @@ offset_bottom = 0.9850006
 text = "Create World"
 label_settings = SubResource("LabelSettings_uq0u2")
 
+[node name="WorldNameInput" type="LineEdit" parent="." unique_id=1498123456]
+layout_mode = 0
+offset_left = 340.0
+offset_top = 92.0
+offset_right = 680.0
+offset_bottom = 141.0
+theme_override_fonts/font = ExtResource("3_6fd6r")
+theme_override_font_sizes/font_size = 20
+placeholder_text = "World Name"
+
+[node name="WorldListScroll" type="ScrollContainer" parent="." unique_id=1498123457]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 175.0
+offset_right = 860.0
+offset_bottom = 610.0
+
+[node name="WorldList" type="VBoxContainer" parent="WorldListScroll" unique_id=1498123458]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
 [node name="LoadWorld" parent="." unique_id=125335392 instance=ExtResource("4_5gwla")]
 layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 775.0
+offset_bottom = 75.0
