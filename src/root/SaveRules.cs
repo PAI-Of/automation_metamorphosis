@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 public partial class SaveRules : Node
 {
-	public const string WorldVersion = "001";
+	public const string WorldVersion = "002";
 	public static readonly HashSet<string> SpecialCategories = new(StringComparer.OrdinalIgnoreCase)
 	{
 		"armor", 
@@ -50,4 +50,24 @@ public class SpecialItemData
 {
 	[JsonPropertyName("durability")] public int Durability { get; set; }
 	[JsonPropertyName("effects")] public string Effects { get; set; }
+}
+
+public class InventoryFileData
+{
+	[JsonPropertyName("main_slots")] public List<InventorySlotSaveData> MainSlots { get; set; } = new();
+	[JsonPropertyName("hotbar_slots")] public List<InventorySlotSaveData> HotbarSlots { get; set; } = new();
+
+	[JsonPropertyName("selected_hotbar_index")] public int SelectedHotbarIndex { get; set; }
+	[JsonPropertyName("armor_slots")] public Dictionary<string, InventorySlotSaveData> ArmorSlots { get; set; } = new();
+}
+
+public class InventorySlotSaveData
+{
+	[JsonPropertyName("slot")] public int Slot { get; set; }
+	[JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+	[JsonPropertyName("count")] public int Count { get; set; }
+
+	[JsonPropertyName("data")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public SpecialItemData Data { get; set; }
 }

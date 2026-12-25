@@ -143,9 +143,60 @@ public partial class SaveSystem : Node
 		return file;
 	}
 
-	private static int CollectInventory(Inventory inventory){
-		return 1;
+	private static InventoryFileData CollectInventory(Inventory inventory){
+		var file = new InventoryFileData
+		{
+			SelectedHotbarIndex = inventory.SelectedHotbarIndex
+		};
+
+		InventorySlot[] main = inventory.GetInventory();
+
+		foreach (InventorySlot slot in main)
+		{
+			if (slot != null && !slot.IsEmpty)
+				file.MainSlots.Add(ToSlotSaveData(slot));
+		}
+
+		for (int i = 0; i < Inventory.HotbarSlotCount; i++)
+		{
+			InventorySlot slot = inventory.GetHotbarItem(i);
+			if (slot != null && !slot.IsEmpty)
+				file.HotbarSlots.Add(ToSlotSaveData(slot));
+		}
+		string[] ArmorSlotNames = ["helmet", "chestplate", "leggings", "boots"];
+
+		foreach (string slotName in ArmorSlotNames)
+		{
+			InventorySlot slot = inventory.GetArmorSlot(slotName);
+
+			if (slot != null && !slot.IsEmpty)
+				file.ArmorSlots[slotName] = ToSlotSaveData(slot);
+		}
+
+		return file;
 	}
+
+	private static InventorySlotSaveData ToSlotSaveData(InventorySlot slot)
+	{
+		var entry = new InventorySlotSaveData
+		{
+			Slot = slot.Slot,
+			Id = slot.Item.Id,
+			Count = slot.Count
+		};
+
+		if (SaveRules.IsSpecialCategory(slot.Item.Category))
+		{
+			entry.Data = new SpecialItemData
+			{
+				Durability = slot.Item.Durability,
+				Effects = slot.Item.Effects
+			};
+		}
+
+		return entry;
+	}
+
 	private static int CollectPlayerStats(Node3D player){
 		return 1;
 	}
