@@ -44,6 +44,9 @@ public class ResourceSourceFormat
 
 	[JsonPropertyName("collision_margin")]
 	public float CollisionMargin { get; set; } = 0.1f;
+
+	[JsonPropertyName("collision_type")]
+	public string CollisionType { get; set; } = "biggest";
 }
 
 public partial class ItemSource : StaticBody3D
@@ -152,7 +155,7 @@ public partial class ItemSource : StaticBody3D
 		IsDepleted = false;
 		RespawnTimer = 0.0f;
 
-		LoadModel(data.Model, data.CollisionMargin);
+		LoadModel(data.Model, data.CollisionMargin, data.CollisionType);
 		UpdateHealthLabel();
 		ApplyActiveState();
 		return true;
@@ -238,7 +241,7 @@ public partial class ItemSource : StaticBody3D
 		}
 	}
 
-	private void LoadModel(string modelPath, float collisionMargin)
+	private void LoadModel(string modelPath, float collisionMargin, string collisionType)
 	{
 		if (ModelInstance != null && IsInstanceValid(ModelInstance))
 		{
@@ -262,41 +265,95 @@ public partial class ItemSource : StaticBody3D
 		AddChild(ModelInstance);
 		ModelInstance.Position = Vector3.Zero;
 
-		GenerateCollisionFromAabb(ModelInstance, collisionMargin);
+		GenerateCollisionFromAabb(ModelInstance, collisionMargin, collisionType);
 	}
 
-	private void GenerateCollisionFromAabb(Node3D root, float margin)
+	private void GenerateCollisionFromAabb(Node3D root, float margin, string collisionType)
 	{
-		bool foundMesh = false;
-		Aabb combinedAabb = default;
+		List<Aabb> meshAabbs = new();
+		CollectMeshAabbs(root, Transform3D.Identity, meshAabbs);
 
-		AccumulateMeshAabb(root, Transform3D.Identity, ref combinedAabb, ref foundMesh);
-
-		if (!foundMesh)
+		if (meshAabbs.Count == 0)
 		{
 			return;
 		}
 
+		Aabb fullAabb = meshAabbs[0];
+		for (int i = 1; i < meshAabbs.Count; i++)
+		{
+			fullAabb = fullAabb.Merge(meshAabbs[i]);
+		}
+
+		string normalizedType = collisionType?.Trim().ToLowerInvariant();
+		Aabb targetAabb;
+
+		if (normalizedType == "smallest")
+		{
+			targetAabb = SelectSmallestAabb(meshAabbs, fullAabb);
+		}
+		else
+		{
+			if (!string.IsNullOrEmpty(normalizedType) && normalizedType != "biggest")
+			{
+				GD.PushWarning($"ItemSource: unknown collision_type '{collisionType}' for '{SourceId}', defaulting to 'biggest'.");
+			}
+			targetAabb = fullAabb;
+		}
+
 		float effectiveMargin = margin >= 0.0f ? margin : DefaultCollisionMargin;
-		combinedAabb = combinedAabb.Grow(effectiveMargin);
+		targetAabb = targetAabb.Grow(effectiveMargin);
 
 		CollisionShape.Shape = new BoxShape3D
 		{
-			Size = combinedAabb.Size
+			Size = targetAabb.Size
 		};
 
-		CollisionShape.Position = combinedAabb.GetCenter();
+		Vector3 collisionCenter = targetAabb.GetCenter();
+		CollisionShape.Position = collisionCenter;
 
 		if (HealthLabel != null)
 		{
-			Vector3 center = combinedAabb.GetCenter();
-			HealthLabel.Position = new Vector3(center.X, combinedAabb.End.Y + HealthLabelPadding, center.Z);
+			HealthLabel.Position = new Vector3(collisionCenter.X, fullAabb.End.Y + HealthLabelPadding, collisionCenter.Z);
 		}
 	}
 
-	private static void AccumulateMeshAabb(Node node, Transform3D parentTransform, ref Aabb combinedAabb, ref bool foundMesh)
+	private static Aabb SelectSmallestAabb(List<Aabb> meshAabbs, Aabb fullAabb)
 	{
-		Transform3D currentTransform = parentTransform; 
+		// Prefer meshes grounded near the base of the model so elevated branches/leaves
+		// (which can be smaller than the trunk) aren't chosen over the trunk.
+		float groundTolerance = Mathf.Max(0.25f, fullAabb.Size.Y * 0.1f);
+		float maxBaseY = fullAabb.Position.Y + groundTolerance;
+
+		bool found = false;
+		Aabb bestAabb = meshAabbs[0];
+		float bestFootprint = float.MaxValue;
+		float bestVolume = float.MaxValue;
+
+		foreach (Aabb aabb in meshAabbs)
+		{
+			if (aabb.Position.Y > maxBaseY)
+			{
+				continue;
+			}
+
+			float footprint = aabb.Size.X * aabb.Size.Z;
+			float volume = footprint * aabb.Size.Y;
+
+			if (!found || footprint < bestFootprint || (Mathf.IsEqualApprox(footprint, bestFootprint) && volume < bestVolume))
+			{
+				found = true;
+				bestAabb = aabb;
+				bestFootprint = footprint;
+				bestVolume = volume;
+			}
+		}
+
+		return bestAabb;
+	}
+
+	private static void CollectMeshAabbs(Node node, Transform3D parentTransform, List<Aabb> meshAabbs)
+	{
+		Transform3D currentTransform = parentTransform;
 		if (node is Node3D node3D)
 		{
 			currentTransform = parentTransform * node3D.Transform;
@@ -304,19 +361,12 @@ public partial class ItemSource : StaticBody3D
 
 		if (node is MeshInstance3D meshInstance && meshInstance.Mesh != null)
 		{
-			Aabb meshAabb = currentTransform * meshInstance.GetAabb();
-			if (!foundMesh)
-			{
-				combinedAabb = meshAabb;
-				foundMesh = true;
-			} else
-			{
-				combinedAabb = combinedAabb.Merge(meshAabb);
-			}
+			meshAabbs.Add(currentTransform * meshInstance.GetAabb());
 		}
 
-		foreach (Node child in node.GetChildren()){
-			AccumulateMeshAabb(child, currentTransform, ref combinedAabb, ref foundMesh);
+		foreach (Node child in node.GetChildren())
+		{
+			CollectMeshAabbs(child, currentTransform, meshAabbs);
 		}
 	}
 

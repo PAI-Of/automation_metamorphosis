@@ -19,5 +19,6 @@
     ],
     "weak_tool": "string", 
     "respawn_time": "int",
-    "collision_margin": "float"
+    "collision_margin": "float",
+    "collision_type": "string"
 }

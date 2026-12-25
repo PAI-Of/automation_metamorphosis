@@ -1,0 +1,13 @@
+{
+    "id": "stick",
+    "name": "Wooden Stick",
+    "category": "wooden_resources",
+    "icon": "res://assets/icons/stick.png",
+    "mesh": "res://assets/mesh/items/stick.glb",
+    "maxStack": 128,
+    "durability": 0,
+    "isBreakable": false, 
+    "nutrition": 0,
+    "effects": null,
+    "defense": null
+}
