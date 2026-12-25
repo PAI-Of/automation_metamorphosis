@@ -1,0 +1,156 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Data.Common;
+using System.IO;
+using System.Text.Json;
+using System.Threading.Tasks.Dataflow;
+
+public partial class SaveSystem : Node
+{
+	private const string SaveRootDir = "user://saves";
+	private const string ItemScenePath = "res://scenes/item.tscn";
+	private const string ItemSourceScenePath = "res://scenes/item_source.tscn";
+	private static readonly JsonSerializerOptions JsonOptions = new(){
+		WriteIndented = true
+	};
+
+	[Export] public string WorldName = "default";
+	[Export] public float AutoSaveIntervalSeconds = 30.0f;
+
+	private Timer AutoSaveTimer;
+
+	public override void _Ready()
+	{
+		Callable.From(() => SaveWorld()).CallDeferred();
+
+		if (AutoSaveIntervalSeconds > 0.0f)
+		{
+			AutoSaveTimer = new Timer
+			{
+				Name = "AutoSaveTimer",
+				WaitTime = AutoSaveIntervalSeconds,
+				OneShot = false,
+				Autostart = true
+			};
+			AutoSaveTimer.Timeout += OnAutoSaveTimeout;
+			AddChild(AutoSaveTimer);
+		}
+	}
+
+	public override void _ExitTree()
+	{
+		if (AutoSaveTimer != null && IsInstanceValid(AutoSaveTimer))
+		{
+			AutoSaveTimer.Timeout -= OnAutoSaveTimeout;
+		}
+	}
+
+	private void OnAutoSaveTimeout()
+	{
+		SaveWorld();
+	}
+
+	public void SaveWorld(string worldName = null)
+	{
+		string targetName = string.IsNullOrWhiteSpace(worldName) ? WorldName : worldName.Trim();
+		string worldDir = GetWorldDir(targetName);
+
+		WriteJsonAtomic($"{worldDir}/world.json", new WorldMetaData
+		{
+			Name = targetName, 
+			Version = SaveRules.WorldVersion
+		});
+
+		WriteJsonAtomic($"{worldDir}/resources/items.json", CollectWorldItems());
+		WriteJsonAtomic($"{worldDir}/resources/sources.json", CollectItemSources());
+
+		Node3D player = GetTree().GetFirstNodeInGroup("player") as Node3D; 
+
+		if (player != null)
+		{
+			WriteJsonAtomic($"{worldDir}/player/stats.json", CollectPlayerStats(player));
+			Inventory inventory = player.GetNodeOrNull<Inventory>("Inventory");
+
+			if (inventory != null)
+			{
+				WriteJsonAtomic($"{worldDir}/player/inventory.json", CollectInventory(inventory));
+			}
+		} else
+		{
+			GD.PushWarning("World save: No node found in player group");
+		}
+		GD.Print($"World Saved");
+	}
+
+	private static void WriteJsonAtomic<T>(string userPath, T data)
+	{
+		string absPath = ProjectSettings.GlobalizePath(userPath);
+		string absDir = Path.GetDirectoryName(absPath);
+		if (!string.IsNullOrEmpty(absDir))
+			Directory.CreateDirectory(absDir);
+
+		string absTemp = absPath + ".tmp";
+		File.WriteAllText(absTemp, JsonSerializer.Serialize(data, JsonOptions));
+		if (File.Exists(absPath))
+			File.Replace(absTemp, absPath, absPath + ".bak");
+		else 
+			File.Move(absTemp, absPath);
+	}
+
+	public static string GetWorldDir(string worldName)
+	{
+		string safe = string.IsNullOrWhiteSpace(worldName) ? "default" : string.Join("_", worldName.Trim().Split(Path.GetInvalidFileNameChars()));
+		return $"{SaveRootDir}/{safe}";
+	}
+
+	private WorldItemsFileData CollectWorldItems()
+	{
+		var file = new WorldItemsFileData();
+
+		foreach (Node node in GetTree().GetNodesInGroup("item"))
+		{
+			if (node is not Item item)
+				continue;
+
+			(Vector3 position, string type) = item.GetItemObject();
+			if (string.IsNullOrWhiteSpace(type))
+				continue;
+
+			ItemFormat def = item.GetItem();
+			if (def != null && SaveRules.IsSpecialCategory(def.Category))
+			{
+				file.SpecialItems.Add(new SpecialItemEntryData
+				{
+					Id = type,
+					Position = SaveRules.ToPosArray(position),
+					Data = new SpecialItemData
+					{
+						Durability = def.Durability,
+						Effects = def.Effects
+					}
+				});
+			}
+			else
+			{
+				file.Items.Add(new ItemEntryData{
+					Id = type,
+					Position = SaveRules.ToPosArray(position)
+				});
+			}
+		}
+
+		return file;
+	}
+
+	private static int CollectInventory(Inventory inventory){
+		return 1;
+	}
+	private static int CollectPlayerStats(Node3D player){
+		return 1;
+	}
+
+	private int CollectItemSources(){
+		return 1;
+	}
+}

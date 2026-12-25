@@ -4,7 +4,7 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4gq7n"]
 
-[node name="Item" type="Node3D" unique_id=577014278]
+[node name="Item" type="Node3D" unique_id=577014278 groups=["item"]]
 script = ExtResource("1_4gq7n")
 
 [node name="Interface" type="Area3D" parent="." unique_id=1307868683]

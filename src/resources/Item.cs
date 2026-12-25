@@ -24,6 +24,7 @@ public partial class Item : Node3D
 	public override void _Ready()
 	{
 		SetPhysicsProcess(false);
+		AddToGroup("item");
 
 		if (!string.IsNullOrEmpty(ItemId) && ItemData == null)
 		{

@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://cd7m73bqdn6yh" path="res://scenes/item.tscn" id="2_rwgxs"]
 [ext_resource type="PackedScene" uid="uid://cmqr3asoal873" path="res://scenes/watersource.tscn" id="4_k0juu"]
 [ext_resource type="PackedScene" uid="uid://b7y8lbhp6qlyw" path="res://scenes/item_source.tscn" id="5_71j4m"]
+[ext_resource type="Script" uid="uid://comgx4nym2hkh" path="res://src/root/SaveSystem.cs" id="6_i7141"]
+[ext_resource type="Script" uid="uid://04koocmo2cv7" path="res://src/root/SaveRules.cs" id="7_4mrxx"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_nnsk1"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -49,3 +51,11 @@ transform = Transform3D(2.6, 0, 0, 0, 1, 0, 0, 0, 3.2, 0, 0.6, 0)
 [node name="DBG_BOTTLE" parent="Resources" unique_id=1966194062 instance=ExtResource("2_rwgxs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4462805, 0.6848116, 0)
 ItemId = "bottle"
+
+[node name="Save" type="Node" parent="." unique_id=918483072]
+
+[node name="SaveSystem" type="Node" parent="Save" unique_id=1177563485]
+script = ExtResource("6_i7141")
+
+[node name="SaveRules" type="Node" parent="Save" unique_id=621670856]
+script = ExtResource("7_4mrxx")

@@ -1,0 +1,53 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Text.Json.Serialization;
+
+public partial class SaveRules : Node
+{
+	public const string WorldVersion = "001";
+	public static readonly HashSet<string> SpecialCategories = new(StringComparer.OrdinalIgnoreCase)
+	{
+		"armor", 
+		"tools",
+		"potions"
+	};
+
+	public static float[] ToPosArray(Vector3 v) => new[] { v.X, v.Y, v.Z };
+
+	public static bool IsSpecialCategory(string category)
+	{
+		return !string.IsNullOrWhiteSpace(category) && SpecialCategories.Contains(category.Trim());
+	}
+}
+
+public class WorldMetaData
+{
+	[JsonPropertyName("name")] public string Name { get; set; } = "World Name";
+	[JsonPropertyName("version")] public string Version { get; set; } = SaveRules.WorldVersion;
+}
+
+public class WorldItemsFileData
+{
+	[JsonPropertyName("items")] public List<ItemEntryData> Items { get; set; } = new();
+	[JsonPropertyName("special_items")] public List<SpecialItemEntryData> SpecialItems { get; set; } = new();
+}
+
+public class ItemEntryData
+{
+	[JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+	[JsonPropertyName("position")] public float[] Position { get; set; } = new float[3];
+}
+
+public class SpecialItemEntryData
+{
+	[JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+	[JsonPropertyName("position")] public float[] Position { get; set; } = new float[3];
+	[JsonPropertyName("data")] public SpecialItemData Data { get; set; } = new();
+}
+
+public class SpecialItemData
+{
+	[JsonPropertyName("durability")] public int Durability { get; set; }
+	[JsonPropertyName("effects")] public string Effects { get; set; }
+}
