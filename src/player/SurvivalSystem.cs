@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Numerics;
 
 /*
 
@@ -33,22 +34,24 @@ public partial class SurvivalSystem : Node
 
 	[Export] public float REGENERATION_SPEED = 1.0f;
 	[Export] public float HUNGER_FOR_REGEN = 1.0f;
+	[Export] public float VOID_DEATH_Y = -10.0f;
 
 	[Signal]
-	public delegate void PlayerDiedEventHandler();
+	public delegate void PlayerDiedEventHandler(string reason);
 
+	private CharacterBody3D PlayerBody;
 	bool IsDead = false;
+
+	private string LastDamageReason = "Died due to starvation";
 
 	public override void _Process(double delta)
 	{
+		if (IsDead)
+			return;
+
 		if (Health <= 0.0f)
 		{
-			if (!IsDead)
-			{
-				IsDead = true;
-				EmitSignal(SignalName.PlayerDied);
-			}
-
+			TriggerDeath(LastDamageReason);
 			return;
 		}
 
@@ -59,13 +62,40 @@ public partial class SurvivalSystem : Node
 
 		if (Toxicity == 4)
 		{
-			Health -= 1.0f * (float)delta;
+			GiveDamage(1.0f * (float)delta, "Died due to toxicity");
+		}
+
+		if (Hunger <= 0.0f)
+		{
+			GiveDamage(0.5f * (float)delta, "Died due to starvation");
 		}
 
 		if (Health < 100f && Hunger > 0f)
 		{
 			TryRegeneration((float)delta);
 		}
+
+		if (PlayerBody == null || !IsInstanceValid(PlayerBody))
+		{
+			PlayerBody = GetParent() as CharacterBody3D
+				?? GetTree().GetFirstNodeInGroup("player") as CharacterBody3D;
+		}
+
+		if (PlayerBody != null && PlayerBody.GlobalPosition.Y <= VOID_DEATH_Y)
+		{
+			TriggerDeath("Void has consumed you.");
+			return;
+		}
+	}
+
+	private void TriggerDeath(string reason)
+	{
+		if (IsDead)
+			return;
+
+		Health = 0.0f;
+		IsDead = true;
+		EmitSignal(SignalName.PlayerDied, reason);
 	}
 
 	public void TryRegeneration(float delta)
@@ -104,9 +134,20 @@ public partial class SurvivalSystem : Node
 
 	// setters
 
-	public void GiveDamage(float damage)
+	public void GiveDamage(float damage, string reason = "Reason")
 	{
+		if (damage <= 0.0 || IsDead)
+		{
+			return;
+		}	
+
+		LastDamageReason = reason;
 		Health -= damage;
+
+		if (Health <= 0.0f)
+		{
+			TriggerDeath(reason);
+		}
 	}
 	
 	public enum ACTION
@@ -166,6 +207,7 @@ public partial class SurvivalSystem : Node
 		Hunger = 100.0f;
 		Toxicity = 0;
 		Starvation = 1.0f;
+		LastDamageReason = "Died due to starvation";
 		IsDead = false;
 	}
 
@@ -176,6 +218,7 @@ public partial class SurvivalSystem : Node
 
 	public override void _Ready()
 	{
-		// apparently forgot to remove this one!
+		PlayerBody = GetParent() as CharacterBody3D
+			?? GetTree().GetFirstNodeInGroup("player") as CharacterBody3D;
 	}
 }

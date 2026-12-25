@@ -70,7 +70,7 @@ public partial class Player : CharacterBody3D
 			SurvivalHud.RespawnRequested -= Respawn;
 	}
 
-	private void OnPlayerDied()
+	private void OnPlayerDied(string reason)
 	{
 		IsDead = true;
 		Velocity = Vector3.Zero;
@@ -294,7 +294,7 @@ public partial class Player : CharacterBody3D
 
 			if (SurvivalSystem.GetStamina() == 0)
 			{
-				SurvivalSystem.GiveDamage(5.0f * (float)delta);
+				SurvivalSystem.GiveDamage(5.0f * (float)delta, "Died due to Cramps");
 			}
 		}
 		else

@@ -28,7 +28,7 @@ public partial class ResourceSpawner : Node3D
 		{ "rock", 50 }
 	};
 
-    public override void _Ready()
+	public override void _Ready()
 	{
 		ItemScene = GD.Load<PackedScene>(ItemPath);
 		ItemSourceScene = GD.Load<PackedScene>(ItemSourcePath);
@@ -75,7 +75,7 @@ public partial class ResourceSpawner : Node3D
 			Node3D instance = scene.Instantiate<Node3D>();
 
 			AddChild(instance);
-			instance.GlobalPosition = new Vector3(x, 1, z);
+			instance.GlobalPosition = new Vector3(x, 0.5f, z);
 
 			instance.Call(methodName, GetRandomEntry(table));
 		}

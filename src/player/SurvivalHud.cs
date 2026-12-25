@@ -17,6 +17,7 @@ public partial class SurvivalHud : Control
 	private TextureRect ToxicityImage;
 	private ColorRect Vignette;
 	private Control DeathScreenControl;
+	private Label ReasonLabel;
 	private Button RespawnButton;
 
 	private Texture2D[] HealthTextures = new Texture2D[5];
@@ -32,6 +33,7 @@ public partial class SurvivalHud : Control
 		ToxicityImage = GetNode<TextureRect>("Toxicity");
 		Vignette = GetNode<ColorRect>(ToxicityVignette);
 		DeathScreenControl = GetNode<Control>(DeathScreenPath);
+		ReasonLabel = GetNodeOrNull<Label>("DeathScreen/Reason");
 		RespawnButton = GetNodeOrNull<Button>("DeathScreen/RespawnButton");
 
 		DeathScreenControl.Visible = false;
@@ -82,13 +84,17 @@ public partial class SurvivalHud : Control
 		UpdateInterface();
 	}
 
-	public void DeathScreen()
+	public void DeathScreen(string reason)
 	{
 		HealthImage.Visible = false;
 		StaminaBar.Visible = false;
 		HungerBar.Visible = false;
 		ToxicityImage.Visible = false;
 		Vignette.Visible = false;
+		if (ReasonLabel != null)
+		{
+			ReasonLabel.Text = reason;
+		}
 		DeathScreenControl.Visible = true;
 	}
 
