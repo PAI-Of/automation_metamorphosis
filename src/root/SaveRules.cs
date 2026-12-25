@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 public partial class SaveRules : Node
 {
-	public const string WorldVersion = "003";
+	public const string WorldVersion = "004";
 	public static readonly HashSet<string> SpecialCategories = new(StringComparer.OrdinalIgnoreCase)
 	{
 		"armor", 
@@ -84,4 +84,19 @@ public class SourceEntryData
 	[JsonPropertyName("current_health")] public int CurrentHealth { get; set; } 
 	[JsonPropertyName("is_depleted")] public bool IsDepleted { get; set; } 
 	[JsonPropertyName("respawn_timer")] public float RespawnTimer { get; set; }
+}
+
+public class PlayerStatsFileData
+{
+	[JsonPropertyName("position")] public float[] Position {get; set;} = new[] { 0f, 1f, 0f };
+	[JsonPropertyName("yaw")] public float Yaw {get; set;}
+	[JsonPropertyName("pitch")] public float Pitch {get; set;}
+	[JsonPropertyName("is_crouching")] public bool IsCrouching { get; set; }
+
+	[JsonPropertyName("health")] public float Health { get; set; } = 100f;
+	[JsonPropertyName("stamina")] public float Stamina {get; set;} = 100f;
+	[JsonPropertyName("hunger")] public float Hunger { get; set; } = 100f;
+	[JsonPropertyName("toxicity")] public int Toxicity {get; set;}
+	[JsonPropertyName("starvation")] public float Starvation { get; set; } = 1f;
+	[JsonPropertyName("is_dead")] public bool IsDead { get; set; }
 }

@@ -216,8 +216,29 @@ public partial class SaveSystem : Node
 		return file;
 	}
 
-	private static int CollectPlayerStats(Node3D player){
-		return 1;
-	}
+	private static PlayerStatsFileData CollectPlayerStats(Node3D player){
+		var data = new PlayerStatsFileData
+		{
+			Position = SaveRules.ToPosArray(player.GlobalPosition), 
+			Yaw = player.Rotation.Y
+		};
 
+		Node3D head = player.GetNodeOrNull<Node3D>("Head");
+		if (head != null)
+		{
+			data.Pitch = head.Rotation.X;
+		}
+
+		SurvivalSystem survival = player.GetNodeOrNull<SurvivalSystem>("SurvivalSystem");
+		if (survival != null)
+		{
+			(float health, float stamina, float hunger, int toxicity) = survival.GetPlayerStats(); 
+			data.Health = health;
+			data.Stamina = stamina;
+			data.Hunger = hunger;
+			data.Toxicity = toxicity;
+		}
+
+		return data;
+	}
 }
