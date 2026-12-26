@@ -16,7 +16,7 @@ public partial class SaveSystem : Node
 	public static string PendingWorldName { get; set; }
 
 	[Export] public string WorldName = "default";
-	[Export] public float AutoSaveIntervalSeconds = 30.0f;
+	[Export] public float AutoSaveIntervalSeconds = 10.0f; // made for debug purposes
 
 	private Timer AutoSaveTimer;
 
@@ -276,6 +276,11 @@ public partial class SaveSystem : Node
 		WorldName = meta.Name;
 
 		Node3D player = GetTree().GetFirstNodeInGroup("player") as Node3D;
+		PlayerStatsFileData stats = ReadJson<PlayerStatsFileData>($"{worldDir}/player/stats.json");
+		if (player != null && stats != null)
+		{
+			ApplyPlayerStats(player, stats);
+		}
 
 		InventoryFileData inventoryData = ReadJson<InventoryFileData>($"{worldDir}/player/inventory.json");
 		Inventory inventory = player?.GetNodeOrNull<Inventory>("Inventory");
@@ -301,6 +306,22 @@ public partial class SaveSystem : Node
 		}
 
 		return valid.ToArray();
+	}
+
+	private static void ApplyPlayerStats(Node3D player, PlayerStatsFileData stats)
+	{
+		player.GlobalPosition = SaveRules.ToVector3(stats.Position, new Vector3(0.0f, 1.0f, 0.0f));
+		player.Rotation = new Vector3(0.0f, stats.Yaw, 0.0f);
+
+		if (player is CharacterBody3D body)
+			body.Velocity = Vector3.Zero;
+
+		Node3D head = player.GetNodeOrNull<Node3D>("Head");
+		if (head != null)
+			head.Rotation = new Vector3(Mathf.Clamp(stats.Pitch, -1.5f, 1.5f), 0.0f, 0.0f);
+		
+		SurvivalSystem survival = player.GetNodeOrNull<SurvivalSystem>("SurvivalSystem");
+		survival?.SetPlayerStats(stats.Health, stats.Stamina, stats.Hunger, stats.Toxicity);
 	}
 
 	private static T ReadJson<T>(string userPath) where T : class

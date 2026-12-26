@@ -2,25 +2,6 @@ using Godot;
 using System;
 using System.Numerics;
 
-/*
-
-GetHealth();
-GiveDamage(damage);
-
-// no set stamina or set hunger
-// because: when we perform action it deducts hunger and stamina both.
-
-GetStamina();
-GetHungerLevel();
-
-PerformedAction(action);
-
-GetToxicity();
-GiveToxicity(level, time);
-
-GetPlayerStats();
-*/
-
 public partial class SurvivalSystem : Node
 {
 	private float Health = 100.0f;
@@ -214,6 +195,16 @@ public partial class SurvivalSystem : Node
 	public (float Health, float Stamina, float Hunger, int Toxicity) GetPlayerStats()
 	{
 		return (Health, Stamina, Hunger, Toxicity);
+	}
+
+	public void SetPlayerStats(float health, float stamina, float hunger, int toxicity)
+	{
+		Health = Mathf.Clamp(health, 0.0f, 100.0f);
+		Stamina = Mathf.Clamp(stamina, 0.0f, 100.0f);
+		Hunger = Mathf.Clamp(hunger, 0.0f, 100.0f);
+		Toxicity = Mathf.Clamp(toxicity, 0, 4);
+		Starvation = Toxicity >= 1 ? 1.25f : 1.0f;
+		IsDead = Health <= 0.0f;
 	}
 
 	public override void _Ready()

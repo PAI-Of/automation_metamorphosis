@@ -14,6 +14,13 @@ public partial class SaveRules : Node
 	};
 
 	public static float[] ToPosArray(Vector3 v) => new[] { v.X, v.Y, v.Z };
+	public static Vector3 ToVector3(float[] arr, Vector3 fallback)
+	{
+		if (arr == null || arr.Length < 3)
+			return fallback;
+
+		return new Vector3(arr[0], arr[1], arr[2]);
+	}
 
 	public static bool IsSpecialCategory(string category)
 	{
