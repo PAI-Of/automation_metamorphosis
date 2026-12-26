@@ -9,8 +9,11 @@ public partial class InventoryUI : Control
 	private static readonly Color SelectedRimColor = Colors.White; 
 
 	public NodePath InventoryPath = new NodePath("../../Inventory");
+	public NodePath InteractionPath = new NodePath("../../Interaction");
 
 	private Inventory InventorySystem;
+	private Interaction InteractionSystem;
+	private Button DropButton;
 	private readonly List<SlotWidget> MainSlots = new();
 
 	private readonly Dictionary<string, SlotWidget> ArmorSlots = new();
@@ -41,6 +44,17 @@ public partial class InventoryUI : Control
 		ClearSelection();
 
 		InventorySystem = GetNodeOrNull<Inventory>(InventoryPath);
+		InteractionSystem = GetNodeOrNull<Interaction>(InteractionPath);
+
+		if (DropButton != null)
+		{
+			DropButton.Pressed += OnDropButtonPressed;
+		}
+
+		if (InteractionSystem == null)
+		{
+			GD.PushWarning("ioverlay: interaction node not found");
+		}
 
 		if (InventorySystem != null)
 		{
@@ -54,7 +68,10 @@ public partial class InventoryUI : Control
 	public override void _ExitTree()
 	{
 		if (InventorySystem != null && IsInstanceValid(InventorySystem))
-			InventorySystem.InventoryChanged -= RefreshAllSlots;	
+			InventorySystem.InventoryChanged -= RefreshAllSlots;
+
+		if (DropButton != null && IsInstanceValid(DropButton))
+			DropButton.Pressed -= OnDropButtonPressed;
 	}
 
 	public override void _Input(InputEvent Event)
@@ -100,6 +117,7 @@ public partial class InventoryUI : Control
 		DurabilityLabel = GetNode<Label>("%DurabilityLabel");
 		CategoryLabel = GetNode<Label>("%CategoryLabel");
 		QuantityLabel = GetNode<Label>("%QuantityLabel");
+		DropButton = GetNodeOrNull<Button>("%DropButton");
 
 		foreach (Node Child in GetNode("%ArmorSlots").GetChildren())
 			if (Child is PanelContainer Panel) 
@@ -180,6 +198,29 @@ public partial class InventoryUI : Control
 		AcceptEvent();
 	}
 
+	private void OnDropButtonPressed()
+	{
+		if (InteractionSystem == null || InventorySystem == null || PendingSlotIndex < 0)
+			return;
+
+		if (!InteractionSystem.DropItem(PendingFromHotbar, PendingSlotIndex, 1))
+			return;
+
+		InventorySlot remaining = PendingFromHotbar
+			? InventorySystem.GetHotbarItem(PendingSlotIndex)
+			: InventorySystem.GetItem(PendingSlotIndex);
+
+		if (remaining == null || remaining.IsEmpty)
+		{
+			ClearSelection();
+		}
+		else
+		{
+			SlotWidget widget = PendingFromHotbar ? HotbarSlots[PendingSlotIndex] : MainSlots[PendingSlotIndex];
+			SelectSlot(widget);
+		}
+	}
+
 	private void SelectSlot(SlotWidget Widget)
 	{
 		if (Widget == null || Widget.Data == null || Widget.Data.IsEmpty)
@@ -190,6 +231,7 @@ public partial class InventoryUI : Control
 
 		SelectedSlot = Widget;
 		UpdateSlotRims();
+		UpdateDropButtonState();
 		ShowItemDescription(Widget.Data);
 	}
 
@@ -199,7 +241,16 @@ public partial class InventoryUI : Control
 		PendingFromHotbar = false;
 		PendingSlotIndex = -1;
 		UpdateSlotRims();
+		UpdateDropButtonState();
 		ClearItemDescription();
+	}
+
+	private void UpdateDropButtonState()
+	{
+		if (DropButton != null)
+		{
+			DropButton.Disabled = SelectedSlot == null || SelectedSlot.Data == null || SelectedSlot.Data.IsEmpty;
+		}
 	}
 
 	private void UpdateSlotRims()

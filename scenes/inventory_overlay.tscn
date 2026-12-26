@@ -1,7 +1,56 @@
 [gd_scene format=3 uid="uid://m11htfi3g053"]
 
 [ext_resource type="Script" uid="uid://b0l28nja5gvhl" path="res://src/player/InventoryUI.cs" id="1_invov"]
-[ext_resource type="PackedScene" path="res://scenes/inventory_slot.tscn" id="2_slot"]
+[ext_resource type="PackedScene" uid="uid://2fgusdx5d5mu" path="res://scenes/inventory_slot.tscn" id="2_slot"]
+[ext_resource type="FontFile" uid="uid://cj38n8amnaj1v" path="res://assets/fonts/special_elite.ttf" id="3_iqqu0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_drop_normal"]
+bg_color = Color(0.55, 0.16, 0.16, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.35, 0.35, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_drop_pressed"]
+bg_color = Color(0.4, 0.1, 0.1, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.3, 0.3, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_drop_hover"]
+bg_color = Color(0.7, 0.2, 0.2, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.45, 0.45, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_drop_disabled"]
+bg_color = Color(0.35, 0.12, 0.12, 0.32)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.25, 0.25, 0.35)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="InventoryOverlay" type="Control" unique_id=42708979]
 layout_mode = 3
@@ -72,6 +121,21 @@ layout_mode = 2
 
 [node name="Boots" parent="CenterContainer/RootPanel/OuterMargin/RootColumn/MainLayout/ArmorColumn/ArmorSlots" unique_id=995627739 instance=ExtResource("2_slot")]
 layout_mode = 2
+
+[node name="DropButton" type="Button" parent="CenterContainer/RootPanel/OuterMargin/RootColumn/MainLayout/ArmorColumn" unique_id=1745203891]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+tooltip_text = "Drop selected item"
+theme_override_colors/font_color = Color(1, 0.9, 0.9, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.9, 0.9, 0.35)
+theme_override_fonts/font = ExtResource("3_iqqu0")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_drop_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_drop_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_drop_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_drop_disabled")
+text = "x"
 
 [node name="InventoryColumn" type="VBoxContainer" parent="CenterContainer/RootPanel/OuterMargin/RootColumn/MainLayout" unique_id=2023447429]
 layout_mode = 2
