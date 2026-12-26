@@ -12,6 +12,8 @@ public partial class ResourceSpawner : Node3D
 	private const string ItemPath = "res://scenes/item.tscn";
 	private const string ItemSourcePath = "res://scenes/item_source.tscn";
 
+	[Export] public bool SpawnOnReady = true;
+
 	private PackedScene ItemScene;
 	private PackedScene ItemSourceScene;
 
@@ -33,8 +35,10 @@ public partial class ResourceSpawner : Node3D
 		ItemScene = GD.Load<PackedScene>(ItemPath);
 		ItemSourceScene = GD.Load<PackedScene>(ItemSourcePath);
 
-		SpawnItems(20);
-		SpawnResources(8);
+		if (SpawnOnReady){
+			SpawnItems(20);
+			SpawnResources(8);
+		}
 	}
 
 	private string GetRandomEntry(Dictionary<string, int> table)

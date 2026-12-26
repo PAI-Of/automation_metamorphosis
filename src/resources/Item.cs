@@ -182,4 +182,17 @@ public partial class Item : Node3D
 	{
 		return (GlobalPosition, ItemId);
 	}
+
+	public void ApplySpecialData(SpecialItemData data)
+	{
+		if (data == null)
+			return;
+
+		ItemFormat Item = GetItem();
+		if (Item == null || !SaveRules.IsSpecialCategory(Item.Category))
+			return;
+
+		Item.Durability = data.Durability;
+		Item.Effects = data.Effects;
+	}
 }

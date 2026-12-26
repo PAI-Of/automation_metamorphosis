@@ -288,7 +288,85 @@ public partial class SaveSystem : Node
 		{
 			inventory.ApplySaveData(inventoryData);
 		}
+
+		WorldItemsFileData itemsFile = ReadJson<WorldItemsFileData>($"{worldDir}/resources/items.json");
+		WorldSourcesFileData sourcesFile = ReadJson<WorldSourcesFileData>($"{worldDir}/resources/sources.json");
+		RestoreWorldResources(sourcesFile, itemsFile);
+
+		GD.Print($"WorldSave: Loaded '{WorldName}' (v{meta.Version})");
 		return true;
+	}
+
+	private void RestoreWorldResources(WorldSourcesFileData sourcesFile, WorldItemsFileData itemsFile)
+	{
+		Node spawnParent = GetParent()?.GetParent()?.GetNodeOrNull<Node>("Resources")
+			?? GetTree().CurrentScene?.GetNodeOrNull<Node>("Resources")
+			?? GetParent()?.GetParent()
+			?? this;
+
+		if (sourcesFile != null)
+		{
+			PackedScene sourceScene = GD.Load<PackedScene>(ItemSourceScenePath);
+			if (sourceScene != null)
+			{
+				foreach (Node node in GetTree().GetNodesInGroup("item_source"))
+				{
+					node.RemoveFromGroup("item_source");
+					node.QueueFree();
+				}
+
+				if (sourcesFile.Sources != null)
+				{
+					foreach (SourceEntryData src in sourcesFile.Sources)
+					{
+						if (src == null || string.IsNullOrWhiteSpace(src.Id))
+							continue;
+
+						ItemSource instance = sourceScene.Instantiate<ItemSource>();
+						spawnParent.AddChild(instance);
+						instance.GlobalPosition = SaveRules.ToVector3(src.Position, instance.GlobalPosition);
+						instance.SetSource(src.Id);
+						instance.ApplyState(src.CurrentHealth, src.IsDepleted, src.RespawnTimer);
+					}
+				}
+			}
+		}
+
+		if (itemsFile != null)
+		{
+			PackedScene itemScene = GD.Load<PackedScene>(ItemScenePath);
+			if (itemScene != null)
+			{
+				foreach (Node node in GetTree().GetNodesInGroup("item"))
+				{
+					node.RemoveFromGroup("item");
+					node.QueueFree();
+				}
+
+				foreach (ItemEntryData entry in itemsFile.Items ?? new List<ItemEntryData>())
+				{
+					if (entry == null || string.IsNullOrWhiteSpace(entry.Id))
+						continue;
+
+					Item instance = itemScene.Instantiate<Item>();
+					spawnParent.AddChild(instance);
+					instance.GlobalPosition = SaveRules.ToVector3(entry.Position, instance.GlobalPosition);
+					instance.SetItem(entry.Id);
+				}
+
+				foreach (SpecialItemEntryData entry in itemsFile.SpecialItems ?? new List<SpecialItemEntryData>())
+				{
+					if (entry == null || string.IsNullOrWhiteSpace(entry.Id))
+						continue;
+
+					Item instance = itemScene.Instantiate<Item>();
+					spawnParent.AddChild(instance);
+					instance.GlobalPosition = SaveRules.ToVector3(entry.Position, instance.GlobalPosition);
+					instance.SetItem(entry.Id);
+					instance.ApplySpecialData(entry.Data);
+				}
+			}
+		}
 	}
 
 
