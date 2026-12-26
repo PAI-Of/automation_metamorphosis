@@ -5,10 +5,14 @@
 \
 Automation Metamorphosis is a game in which you make automations to survive in a metamorphosis-era. You gather materials in the day and hide at night, keep your builds safe from inserts (they can chew it) and keep evolving because they are evolving too...
 
-## Implemented
-- movement
-- inventory
-- scattered resources
-- title menu (not connected)
+## Changelogs
+Release 1 (v0.1):
+	- Added mushrooms (Increases Hunger)
+	- Added fungi a mushroom look-alike (Increases Toxicity)
+	- Added water (Resource)
+	- Added bottle (A container)
+	- Added water bottle (Filled Container)
+	- Added basic survival mechanics like: Health, Stamina and Hunger
+	- Added Cramps: (Damage due to Fatigue) and Fatigue: (Slows you down)
 
 Author: Pawan Yadav

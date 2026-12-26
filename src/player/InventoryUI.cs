@@ -20,7 +20,8 @@ public partial class InventoryUI : Control
 	private Label NameLabel, DurabilityLabel, CategoryLabel, QuantityLabel;
 
 	private readonly List<SlotWidget> HotbarSlots = new();
-	private int PendingHotbarInventoryIndex = -1;
+	private bool PendingFromHotbar;
+	private int PendingSlotIndex = -1;
 
 
 	private sealed class SlotWidget
@@ -139,36 +140,44 @@ public partial class InventoryUI : Control
 		if (MouseEvent.ButtonIndex != MouseButton.Left)
 			return;
 
-		if (MainSlots.Contains(Widget))
-		{
-			SelectSlot(Widget);
-			PendingHotbarInventoryIndex = Widget.Data != null && !Widget.Data.IsEmpty
-				? Widget.Data.Slot
-				: -1;
+		int mainIndex = MainSlots.IndexOf(Widget);
+		int hotbarIndex = mainIndex < 0 ? HotbarSlots.IndexOf(Widget) : -1;
 
+		if (mainIndex < 0 && hotbarIndex < 0)
+			return;
+
+		bool clickedIsHotbar = hotbarIndex >= 0;
+		int clickedIndex = clickedIsHotbar ? hotbarIndex : mainIndex;
+
+		if (PendingSlotIndex >= 0)
+		{
+			if (PendingFromHotbar != clickedIsHotbar || PendingSlotIndex != clickedIndex)
+			{
+				InventorySystem.TransferSlots(PendingFromHotbar, PendingSlotIndex, clickedIsHotbar, clickedIndex);
+			}
+
+			ClearSelection();
 			AcceptEvent();
 			return;
 		}
-		if (HotbarSlots.Contains(Widget))
-		{
-			int HotbarIndex = HotbarSlots.IndexOf(Widget);
-			
-			if (PendingHotbarInventoryIndex >= 0)
-			{
-				if (InventorySystem.TransferToHotbar(PendingHotbarInventoryIndex, HotbarIndex))
-				{
-					PendingHotbarInventoryIndex = -1;
-					RefreshAllSlots();
-				}
-			}
-			
-			else
-			{
-				InventorySystem.SelectHotbarSlot(HotbarIndex);
-			}
 
-			AcceptEvent();
+		if (clickedIsHotbar)
+		{
+			InventorySystem.SelectHotbarSlot(clickedIndex);
 		}
+
+		if (Widget.Data != null && !Widget.Data.IsEmpty)
+		{
+			SelectSlot(Widget);
+			PendingFromHotbar = clickedIsHotbar;
+			PendingSlotIndex = clickedIndex;
+		}
+		else
+		{
+			ClearSelection();
+		}
+
+		AcceptEvent();
 	}
 
 	private void SelectSlot(SlotWidget Widget)
@@ -187,6 +196,8 @@ public partial class InventoryUI : Control
 	private void ClearSelection()
 	{
 		SelectedSlot = null;
+		PendingFromHotbar = false;
+		PendingSlotIndex = -1;
 		UpdateSlotRims();
 		ClearItemDescription();
 	}

@@ -4,7 +4,7 @@
     "category": "wooden_resources",
     "icon": "res://assets/icons/wooden_log.png",
     "mesh": "res://assets/mesh/items/wooden_log.glb",
-    "maxStack": 1,
+    "maxStack": 128,
     "durability": 0,
     "isBreakable": false, 
     "nutrition": 0,

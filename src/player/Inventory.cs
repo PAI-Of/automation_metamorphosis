@@ -109,23 +109,40 @@ public partial class Inventory : Node
 	==========*/ 
 	public bool TransferToHotbar(int InventoryIndex, int HotbarIndex)
 	{
+		return TransferSlots(false, InventoryIndex, true, HotbarIndex);
+	}
+
+	public bool MergeMainSlots(int sourceIndex, int targetIndex)
+	{
+		return TransferSlots(false, sourceIndex, false, targetIndex);
+	}
+
+	public bool TransferSlots(bool sourceIsHotbar, int sourceIndex, bool targetIsHotbar, int targetIndex)
+	{
 		EnsureInitialized();
-		if (InventoryIndex < 0 || InventoryIndex >= Slots.Length)
+		if (sourceIsHotbar == targetIsHotbar && sourceIndex == targetIndex)
 			return false;
 
-		if (HotbarIndex < 0 || HotbarIndex >= HotbarSlotCount)
+		InventorySlot[] sourceArray = sourceIsHotbar ? HotbarSlots : Slots;
+		InventorySlot[] targetArray = targetIsHotbar ? HotbarSlots : Slots;
+
+		if (sourceIndex < 0 || sourceIndex >= sourceArray.Length)
 			return false;
 
-		InventorySlot Source = Slots[InventoryIndex];
-		InventorySlot Destination = HotbarSlots[HotbarIndex];
-
-		if (Source.IsEmpty)
+		if (targetIndex < 0 || targetIndex >= targetArray.Length)
 			return false;
 
-		(Source.Item, Destination.Item) = (Destination.Item, Source.Item);
-		(Source.Count, Destination.Count) = (Destination.Count, Source.Count);
+		InventorySlot source = sourceArray[sourceIndex];
+		InventorySlot target = targetArray[targetIndex];
 
-		
+		if (source.IsEmpty)
+			return false;
+
+		if (!MergeSlots(source, target))
+		{
+			(source.Item, target.Item) = (target.Item, source.Item);
+			(source.Count, target.Count) = (target.Count, source.Count);
+		}
 
 		EmitSignal(SignalName.InventoryChanged);
 		return true;
@@ -307,6 +324,12 @@ public partial class Inventory : Node
 		int remaining = count;
 		int maxStack = Math.Max(1, def.MaxStack);
 
+		remaining -= GetAvailableStackSpace(HotbarSlots, def, maxStack);
+		if (remaining <= 0)
+		{
+			return true;
+		}
+
 		for (int i = 0; i < Slots.Length; i++)
 		{
 			InventorySlot Slot = Slots[i];
@@ -314,7 +337,7 @@ public partial class Inventory : Node
 			{
 				remaining -= maxStack;
 			}
-			else if (Slot.Item.Id == def.Id && Slot.Count < maxStack)
+			else if (CanStack(Slot.Item, def) && Slot.Count < maxStack)
 			{
 				remaining -= (maxStack - Slot.Count);
 			}
@@ -344,20 +367,9 @@ public partial class Inventory : Node
 		int remaining = count;
 		int maxStack = Math.Max(1, def.MaxStack);
 
-		// First pass: stack into existing matching slots
-		for (int i = 0; i < Slots.Length && remaining > 0; i++)
-		{
-			InventorySlot Slot = Slots[i];
-			if (!Slot.IsEmpty && Slot.Item.Id == def.Id && Slot.Count < maxStack)
-			{
-				int space = maxStack - Slot.Count;
-				int toAdd = Math.Min(space, remaining);
-				Slot.Count += toAdd;
-				remaining -= toAdd;
-			}
-		}
+		remaining = FillExistingStacks(HotbarSlots, def, maxStack, remaining);
+		remaining = FillExistingStacks(Slots, def, maxStack, remaining);
 
-		// Second pass: fill empty slots
 		for (int i = 0; i < Slots.Length && remaining > 0; i++)
 		{
 			InventorySlot Slot = Slots[i];
@@ -617,5 +629,81 @@ public partial class Inventory : Node
 			Item = item,
 			Count = Math.Clamp(entry.Count, 1, Math.Max(1, item.MaxStack))
 		};
+	}
+	
+	private static bool CanStack(ItemFormat a, ItemFormat b)
+	{
+		if (a == null || b == null)
+			return false; 
+		
+		if (!string.Equals(a.Id, b.Id, StringComparison.OrdinalIgnoreCase))
+			return false;
+
+		if (Math.Max(1, a.MaxStack) <= 1 || Math.Max(1, b.MaxStack) <= 1)
+			return false;
+		
+		if (SaveRules.IsSpecialCategory(a.Category) || SaveRules.IsSpecialCategory(b.Category))
+		{
+			return a.Durability == b.Durability && string.Equals(a.Effects, b.Effects, StringComparison.Ordinal);
+		}
+
+		return true;
+	}
+
+	private static bool MergeSlots(InventorySlot source, InventorySlot destination)
+	{
+		if (source == null || destination == null || source.IsEmpty || destination.IsEmpty)
+			return false;
+
+		if (!CanStack(source.Item, destination.Item))
+			return false;
+
+		int maxStack = Math.Min(Math.Max(1, source.Item.MaxStack), Math.Max(1, destination.Item.MaxStack));
+		int space = maxStack - destination.Count;
+
+		if (space <= 0)
+			return false;
+
+		int toMove = Math.Min(space, source.Count);
+		destination.Count += toMove;
+		source.Count -= toMove;
+
+		if (source.Count <= 0)
+		{
+			source.Item = null;
+			source.Count = 0;
+		}
+
+		return true;
+	}
+
+	public static int GetAvailableStackSpace(InventorySlot[] targetSlots, ItemFormat def, int maxStack)
+	{
+		int space = 0;
+		for (int i = 0; i < targetSlots.Length; i++)
+		{
+			InventorySlot Slot = targetSlots[i];
+			if (!Slot.IsEmpty && CanStack(Slot.Item, def) && Slot.Count < maxStack)
+			{
+				space += maxStack - Slot.Count;
+			}
+		}
+		return space;
+	}
+
+	private static int FillExistingStacks(InventorySlot[] targetSlots, ItemFormat def, int maxStack, int remaining)
+	{
+		for (int i = 0; i < targetSlots.Length && remaining > 0; i++)
+		{
+			InventorySlot Slot = targetSlots[i];
+			if (!Slot.IsEmpty && CanStack(Slot.Item, def) && Slot.Count < maxStack)
+			{
+				int space = maxStack - Slot.Count;
+				int toAdd = Math.Min(space, remaining);
+				Slot.Count += toAdd;
+				remaining -= toAdd;
+			}
+		}
+		return remaining;
 	}
 }
