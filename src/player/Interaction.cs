@@ -1,6 +1,5 @@
 // Target file: res://src/player/Interaction.cs
 using Godot;
-using Microsoft.VisualBasic;
 using System;
 using System.Collections.Generic;
 
@@ -236,6 +235,8 @@ public partial class Interaction : Node
 	[Export] public float FeedbackDuration { get; set; } = 1.5f;
 	[Export] public int ResourceBaseDamage { get; set; } = 10;
 	[Export] public int ResourceWeakToolDamage { get; set; } = 25;
+	[Export] public float DropForwardDistance { get; set; } = 1.5f;
+	[Export] public float DropHeightOffset { get; set; } = 0.25f;
 
 	private RayCast3D PickupRay;
 	private Inventory InventorySystem;
@@ -243,6 +244,8 @@ public partial class Interaction : Node
 	private Label PromptLabel;
 
 	private InteractionContext Context;
+	private const string ItemScenePath = "res://scenes/item.tscn";
+	private PackedScene ItemScene;
 
 	private readonly List<IInteractionHandler> Handlers = new();
 	private readonly Dictionary<string, Action<ItemFormat, InteractionContext>> ConsumeEffects = new(StringComparer.OrdinalIgnoreCase);
@@ -257,6 +260,8 @@ public partial class Interaction : Node
 		InventorySystem = GetNodeOrNull<Inventory>(InventoryPath);
 		SurvivalSystem = GetNodeOrNull<SurvivalSystem>(SurvivalSystemPath);
 		PromptLabel = GetNodeOrNull<Label>(PromptPath);
+		ItemScene = ResourceLoader.Exists(ItemScenePath)
+			? GD.Load<PackedScene>(ItemScenePath) : null;
 
 		if (PickupRay == null || InventorySystem  == null || SurvivalSystem == null)
 		{
@@ -333,6 +338,84 @@ public partial class Interaction : Node
 		if (@event.IsActionPressed("consume"))
 		{
 			TryConsume();
+		}
+
+		if (@event.IsActionPressed("drop_item"))
+		{
+			TryDropSelected();
+		}
+	}
+
+	private void TryDropSelected()
+	{
+		if (InventorySystem == null)
+			return;
+
+		DropItem(isHotbar: true, slotIndex: InventorySystem.SelectedHotbarIndex, count: 1);
+	}
+
+	public bool DropItem(bool isHotbar, int slotIndex, int count = 1)
+	{
+		if (InventorySystem == null || ItemScene == null || count <= 0)
+		{
+			return false;
+		}
+
+		InventorySlot taken = InventorySystem.TakeFromSlot(isHotbar, slotIndex, count);
+		if (taken == null || taken.IsEmpty || taken.Item == null)
+		{
+			return false;
+		}
+
+		SpawnDroppedItem(taken.Item, taken.Count);
+		return true;
+	}
+
+	private void SpawnDroppedItem(ItemFormat itemData, int count)
+	{
+		Node3D player = GetParentOrNull<Node3D>();
+		if (player == null || itemData == null || string.IsNullOrWhiteSpace(itemData.Id))
+		{
+			return;
+		}
+
+		Node spawnParent = GetTree().CurrentScene?.GetNodeOrNull<Node>("Resources")
+			?? player.GetParent()
+			?? GetTree().CurrentScene;
+
+		if (spawnParent == null)
+		{
+			return;
+		}
+
+		Vector3 forward = -player.GlobalTransform.Basis.Z;
+		Node3D head = player.GetNodeOrNull<Node3D>("Head");
+
+		if (head != null)
+		{
+			forward = -head.GlobalTransform.Basis.Z;
+		}
+
+		forward.Y = 0.0f;
+		forward = forward.LengthSquared() > 0.00001f ? forward.Normalized() : Vector3.Forward;
+
+		Vector3 spawnPos = player.GlobalPosition + forward * DropForwardDistance + Vector3.Up * DropHeightOffset;
+	
+		for (int i = 0; i < count; i++)
+		{
+			Item instance = ItemScene.Instantiate<Item>();
+			spawnParent.AddChild(instance);
+			instance.GlobalPosition = spawnPos; 
+			instance.SetItem(itemData.Id);
+
+			if (SaveRules.IsSpecialCategory(itemData.Category))
+			{
+				instance.ApplySpecialData(new SpecialItemData
+				{
+					Durability = itemData.Durability,
+					Effects = itemData.Effects
+				});
+			}
 		}
 	}
 

@@ -706,4 +706,42 @@ public partial class Inventory : Node
 		}
 		return remaining;
 	}
+
+	public InventorySlot TakeFromSlot(bool isHotbar, int slotIndex, int count = 1)
+	{
+		EnsureInitialized();
+		if (count <= 0)
+			return null;
+
+		InventorySlot[] targetArray = isHotbar ? HotbarSlots : Slots;
+		if (slotIndex < 0 || slotIndex >= targetArray.Length)
+			return null;
+
+		InventorySlot slot = targetArray[slotIndex];
+		if (slot.IsEmpty || slot.Item == null)
+			return null;
+
+		int toTake = Math.Min(slot.Count, count);
+		var taken = new InventorySlot
+		{
+			Slot = slotIndex,
+			Item = slot.Item.Clone(),
+			Count = toTake
+		};
+
+		slot.Count -= toTake;
+		if (slot.Count <= 0)
+		{
+			slot.Item = null;
+			slot.Count = 0;
+		}
+
+		EmitSignal(SignalName.InventoryChanged);
+		return taken;
+	}
+
+	public InventorySlot TakeFromSelectedHotbar(int count = 1)
+	{
+		return TakeFromSlot(true, SelectedHotbarIndex, count);
+	}
 }
