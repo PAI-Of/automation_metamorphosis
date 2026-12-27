@@ -1,0 +1,18 @@
+{
+    "id": "sugarcane",
+    "verb": "Harvest",
+	"model": "res://assets/mesh/resources/sugarcane.glb",
+    "health": 30,
+    "drops": [
+        {
+            "itemid": "sugarcane",
+            "chance": 100,
+            "min": 1,
+            "max": 1
+        }
+    ],
+    "weak_tool": null, 
+    "respawn_time": 30,
+    "collision_margin": 0.0,
+    "collision_type": "biggest"
+}

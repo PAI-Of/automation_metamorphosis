@@ -27,7 +27,8 @@ public partial class ResourceSpawner : Node3D
 	private readonly Dictionary<string, int> ResourceTable = new()
 	{
 		{ "tree", 50 },
-		{ "rock", 50 }
+		{ "rock", 50 },
+		{ "sugarcane", 30 }
 	};
 
 	public override void _Ready()
