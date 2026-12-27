@@ -1,0 +1,13 @@
+{
+    "id": "itemid",
+    "name": "Display Name",
+    "category": "Category",
+    "icon": "res://assets/icons/itemid.png",
+    "mesh": "res://assets/mesh/items/itemid.glb",
+    "maxStack": 128, // or 1
+    "durability": 0,
+    "isBreakable": false, 
+    "nutrition": 0,
+    "effects": null,
+    "defense": null
+}

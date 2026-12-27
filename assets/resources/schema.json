@@ -1,7 +1,7 @@
 {
     "id": "string",
     "verb": "string",
-    "model": "string",
+    "model": "res://assets/mesh/resources/string.glb",
     "health": "int",
     "drops": [
         {

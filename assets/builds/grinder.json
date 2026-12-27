@@ -1,0 +1,23 @@
+{
+	"id": "grinder", 
+	"type": "machine",
+	"input": [
+		{ 
+			"id": "sugarcane", 
+			"quantity": 1
+		}
+	],
+	"processing_time": 15, 
+	"output": [
+		{
+			"id": "paper",
+			"quantity": 1
+		}
+	],
+	"devel": [
+		{
+			"id": "stone",
+			"quantity": 1
+		}
+	]
+}

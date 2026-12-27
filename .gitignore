@@ -5,3 +5,5 @@
 lore/ 
 addons/godot_super-wakatime
 builds/
+# this blocked our in-game builds
+!assets/builds

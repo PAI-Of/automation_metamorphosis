@@ -1,0 +1,13 @@
+{
+    "id": "rock",
+    "name": "Rock",
+    "category": "Category",
+    "icon": "res://assets/icons/rock.png",
+    "mesh": "res://assets/mesh/items/rock.glb",
+    "maxStack": 1,
+    "durability": 0,
+    "isBreakable": false, 
+    "nutrition": 0,
+    "effects": null,
+    "defense": null
+}

@@ -1,0 +1,13 @@
+{
+    "id": "paper",
+    "name": "Paper",
+    "category": "resource",
+    "icon": "res://assets/icons/paper.png",
+    "mesh": "res://assets/mesh/items/paper.glb",
+    "maxStack": 128,
+    "durability": 0,
+    "isBreakable": false, 
+    "nutrition": 0,
+    "effects": null,
+    "defense": null
+}

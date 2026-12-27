@@ -1,0 +1,13 @@
+{
+    "id": "sugarcane",
+    "name": "Sugarcane",
+    "category": "food",
+    "icon": "res://assets/icons/sugarcane.png",
+    "mesh": "res://assets/mesh/items/sugarcane.glb",
+    "maxStack": 128,
+    "durability": 0,
+    "isBreakable": false, 
+    "nutrition": 5,
+    "effects": null,
+    "defense": null
+}

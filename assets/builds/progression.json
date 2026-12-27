@@ -1,0 +1,16 @@
+{
+	"builds": [
+		{
+			"id": "grinder", 
+			"required_level": 0
+		},
+		{
+			"id": "plank",
+			"required_level": 0
+		}, 
+		{
+			"id": "crafter", 
+			"required_level": 1
+		}
+	]
+}

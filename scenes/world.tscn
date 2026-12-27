@@ -50,6 +50,7 @@ transform = Transform3D(2.6, 0, 0, 0, 1, 0, 0, 0, 3.2, 0, 0.6, 0)
 
 [node name="DBG_BOTTLE" parent="Resources" unique_id=1966194062 instance=ExtResource("2_rwgxs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4462805, 0.6848116, 0)
+visible = false
 ItemId = "bottle"
 
 [node name="Save" type="Node" parent="." unique_id=918483072]

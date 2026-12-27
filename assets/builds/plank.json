@@ -1,0 +1,13 @@
+{
+	"id": "plank",
+	"type": "structure",
+	"input": null,
+	"processing_time": null,
+	"output": null,
+	"devel": [
+		{
+			"id": "wooden_log",
+			"quantity": 5
+		}
+	]
+}
