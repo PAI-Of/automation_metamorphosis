@@ -387,6 +387,45 @@ public partial class SaveSystem : Node
 	}
 
 
+	public static bool DeleteWorld(string worldName)
+	{
+		if (string.IsNullOrWhiteSpace(worldName))
+			return false;
+
+		string absRoot = Path.GetFullPath(ProjectSettings.GlobalizePath(SaveRootDir));
+		string absDir = Path.GetFullPath(ProjectSettings.GlobalizePath(GetWorldDir(worldName)));
+
+		string rootWithSep = absRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+		if (!absDir.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+		{
+			GD.PushWarning($"WorldSave: Refused to delete path outside saves directory: '{absDir}'.");
+			return false;
+		}
+
+		if (!Directory.Exists(absDir))
+		{
+			GD.PushWarning($"WorldSave: Save '{worldName}' not found at '{absDir}'.");
+			return false;
+		}
+
+		try
+		{
+			Directory.Delete(absDir, recursive: true);
+			if (!string.IsNullOrWhiteSpace(PendingWorldName) &&
+				string.Equals(GetWorldDir(PendingWorldName), GetWorldDir(worldName), StringComparison.OrdinalIgnoreCase))
+			{
+				PendingWorldName = null;
+			}
+			GD.Print($"WorldSave: Deleted '{worldName}'.");
+			return true;
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			GD.PushError($"WorldSave: Failed to delete '{worldName}': {ex.Message}");
+			return false;
+		}
+	}
+
 	public static string[] ListWorlds()
 	{
 		string absRoot = ProjectSettings.GlobalizePath(SaveRootDir);

@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://besb1dbinrk1v"]
 
-[ext_resource type="Script" path="res://src/ui/WorldSelector.cs" id="0_ws"]
+[ext_resource type="Script" uid="uid://q5bbal7x43b8" path="res://src/ui/WorldSelector.cs" id="0_ws"]
 [ext_resource type="Texture2D" uid="uid://cj16nou2rbmmm" path="res://assets/interface/titlemenu/BackdropTexture.png" id="1_uq0u2"]
 [ext_resource type="Texture2D" uid="uid://d0o352wagc587" path="res://assets/interface/titlemenu/ButtonTexture.png" id="2_6fd6r"]
 [ext_resource type="FontFile" uid="uid://cj38n8amnaj1v" path="res://assets/fonts/special_elite.ttf" id="3_6fd6r"]
 [ext_resource type="PackedScene" uid="uid://jw3rqdrl28n0" path="res://scenes/load_world_button.tscn" id="4_5gwla"]
+[ext_resource type="PackedScene" uid="uid://bfupkp6m7epsl" path="res://scenes/world_delete_scene.tscn" id="6_iqcrk"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_uq0u2"]
 font = ExtResource("3_6fd6r")
@@ -76,3 +77,8 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 775.0
 offset_bottom = 75.0
+
+[node name="DeleteConfirmation" parent="." unique_id=2079007281 instance=ExtResource("6_iqcrk")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

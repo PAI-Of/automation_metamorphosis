@@ -18,6 +18,11 @@ public partial class WorldSelector : Control
 	private LineEdit WorldNameInput;
 	private VBoxContainer WorldList;
 	private TextureButton LoadWorldTemplate;
+	private Control DeleteConfirmOverlay;
+	private Label DeleteMessageLabel;
+	private BaseButton ConfirmDeleteButton;
+	private BaseButton CancelDeleteButton;
+	private string PendingDeleteWorld;
 
 	public override void _Ready()
 	{
@@ -25,12 +30,31 @@ public partial class WorldSelector : Control
 		WorldNameInput = GetNodeOrNull<LineEdit>("WorldNameInput");
 		WorldList = GetNodeOrNull<VBoxContainer>("WorldListScroll/WorldList");
 		LoadWorldTemplate = GetNodeOrNull<TextureButton>("LoadWorld");
+		DeleteConfirmOverlay = GetNodeOrNull<Control>("%DeleteConfirmation");
+		DeleteMessageLabel = DeleteConfirmOverlay?.GetNodeOrNull<Label>("%DeleteMessageLabel");
+		ConfirmDeleteButton = DeleteConfirmOverlay?.GetNodeOrNull<BaseButton>("%ConfirmDeleteButton");
+		CancelDeleteButton = DeleteConfirmOverlay?.GetNodeOrNull<BaseButton>("%CancelDeleteButton");
 
 		LoadWorldButtonScene ??= GD.Load<PackedScene>(LoadWorldButtonScenePath);
 
 		if (CreateWorldButton != null)
 		{
 			CreateWorldButton.Pressed += OnCreateWorldPressed;
+		}
+
+		if (ConfirmDeleteButton != null)
+		{
+			ConfirmDeleteButton.Pressed += OnConfirmDeleteWorld;
+		}
+
+		if (CancelDeleteButton != null)
+		{
+			CancelDeleteButton.Pressed += OnCancelDeleteWorld;
+		}
+
+		if (DeleteConfirmOverlay != null)
+		{
+			DeleteConfirmOverlay.Visible = false;
 		}
 
 		RefreshWorldList();
@@ -41,6 +65,16 @@ public partial class WorldSelector : Control
 		if (CreateWorldButton != null && IsInstanceValid(CreateWorldButton))
 		{
 			CreateWorldButton.Pressed -= OnCreateWorldPressed;
+		}
+
+		if (ConfirmDeleteButton != null && IsInstanceValid(ConfirmDeleteButton))
+		{
+			ConfirmDeleteButton.Pressed -= OnConfirmDeleteWorld;
+		}
+
+		if (CancelDeleteButton != null && IsInstanceValid(CancelDeleteButton))
+		{
+			CancelDeleteButton.Pressed -= OnCancelDeleteWorld;
 		}
 	}
 
@@ -71,14 +105,22 @@ public partial class WorldSelector : Control
 			button.Visible = true;
 			button.CustomMinimumSize = new Vector2(775, 75);
 
+			string targetWorld = dirName;
+			string displayName = GetWorldDisplayName(dirName);
 			Label label = button.GetNodeOrNull<Label>("Label");
 			if (label != null)
 			{
-				label.Text = GetWorldDisplayName(dirName);
+				label.Text = displayName;
 			}
 
-			string targetWorld = dirName;
 			button.Pressed += () => OnLoadWorldPressed(targetWorld);
+
+			BaseButton deleteButton = button.GetNodeOrNull<BaseButton>("DeleteButton");
+			if (deleteButton != null)
+			{
+				deleteButton.Pressed += () => OnDeleteWorldPressed(targetWorld, displayName);
+			}
+
 			WorldList.AddChild(button);
 		}
 	}
@@ -132,6 +174,48 @@ public partial class WorldSelector : Control
 		{
 			SaveSystem.PendingWorldName = null;
 			GD.PushError($"WorldSelector: Failed to load scene '{WorldScenePath}': {err}");
+		}
+	}
+
+	private void OnDeleteWorldPressed(string worldName, string displayName)
+	{
+		PendingDeleteWorld = worldName;
+		if (DeleteConfirmOverlay == null)
+			return;
+
+		if (DeleteMessageLabel != null)
+		{
+			DeleteMessageLabel.Text = $"Delete world '{displayName}'?\nThis cannot be undone.";
+		}
+
+		DeleteConfirmOverlay.Visible = true;
+	}
+
+	private void OnCancelDeleteWorld()
+	{
+		PendingDeleteWorld = null;
+		if (DeleteConfirmOverlay != null)
+		{
+			DeleteConfirmOverlay.Visible = false;
+		}
+	}
+
+	private void OnConfirmDeleteWorld()
+	{
+		string target = PendingDeleteWorld;
+		PendingDeleteWorld = null;
+
+		if (DeleteConfirmOverlay != null)
+		{
+			DeleteConfirmOverlay.Visible = false;
+		}
+
+		if (string.IsNullOrWhiteSpace(target))
+			return;
+
+		if (SaveSystem.DeleteWorld(target))
+		{
+			RefreshWorldList();
 		}
 	}
 

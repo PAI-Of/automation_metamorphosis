@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://bfupkp6m7epsl"]
+
+[ext_resource type="FontFile" uid="uid://cj38n8amnaj1v" path="res://assets/fonts/special_elite.ttf" id="1_qqbqh"]
+[ext_resource type="Texture2D" uid="uid://d0o352wagc587" path="res://assets/interface/titlemenu/ButtonTexture.png" id="2_xg61x"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_confirm_panel"]
+bg_color = Color(0.11, 0.03, 0.03, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.65, 0.14, 0.14, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="LabelSettings" id="LabelSettings_confirm_title"]
+font = ExtResource("1_qqbqh")
+font_size = 28
+font_color = Color(0.95, 0.88, 0.88, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_confirm_text"]
+font = ExtResource("1_qqbqh")
+font_size = 20
+font_color = Color(0.9, 0.85, 0.85, 0.95)
+
+[sub_resource type="LabelSettings" id="LabelSettings_confirm_btn"]
+font = ExtResource("1_qqbqh")
+font_size = 20
+
+[node name="DeleteConfirmation" type="Control" unique_id=2038979329]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DimBackdrop" type="ColorRect" parent="." unique_id=2103028656]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=35636906]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer" unique_id=1181656450]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_confirm_panel")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/Panel" unique_id=1196987585]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="VBoxContainer" parent="CenterContainer/Panel/Margin" unique_id=740099416]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/Panel/Margin/Content" unique_id=1272773737]
+layout_mode = 2
+text = "Delete World"
+label_settings = SubResource("LabelSettings_confirm_title")
+horizontal_alignment = 1
+
+[node name="DeleteMessageLabel" type="Label" parent="CenterContainer/Panel/Margin/Content" unique_id=915118890]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Delete world 'World Name'?
+This cannot be undone."
+label_settings = SubResource("LabelSettings_confirm_text")
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="CenterContainer/Panel/Margin/Content" unique_id=326772024]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="CancelDeleteButton" type="TextureButton" parent="CenterContainer/Panel/Margin/Content/Buttons" unique_id=604061784]
+unique_name_in_owner = true
+self_modulate = Color(0.45, 0.42, 0.42, 1)
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+texture_normal = ExtResource("2_xg61x")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/Margin/Content/Buttons/CancelDeleteButton" unique_id=531762281]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Cancel"
+label_settings = SubResource("LabelSettings_confirm_btn")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ConfirmDeleteButton" type="TextureButton" parent="CenterContainer/Panel/Margin/Content/Buttons" unique_id=1432111796]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+texture_normal = ExtResource("2_xg61x")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/Margin/Content/Buttons/ConfirmDeleteButton" unique_id=267014843]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Delete"
+label_settings = SubResource("LabelSettings_confirm_btn")
+horizontal_alignment = 1
+vertical_alignment = 1
