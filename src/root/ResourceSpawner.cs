@@ -63,7 +63,7 @@ public partial class ResourceSpawner : Node3D
 		return string.Empty;
 	}
 
-	private void Spawn(PackedScene scene, int count, Dictionary<string, int> table, string methodName, string warning)
+	private void Spawn(PackedScene scene, int count, Dictionary<string, int> table, string definitionDir, string warning)
 	{
 		if (scene == null)
 		{
@@ -71,27 +71,75 @@ public partial class ResourceSpawner : Node3D
 			return;
 		}
 
+		Dictionary<string, int> validTable = BuildValidTable(table, definitionDir);
+		if (validTable.Count == 0)
+		{
+			return;
+		}
+
 		for (int i = 0; i < count; i++)
 		{
+			string entryId = GetRandomEntry(validTable);
+			if (string.IsNullOrEmpty(entryId))
+			{
+				continue;
+			}
+
 			int x = GD.RandRange(MinMapX, MaxMapX);
 			int z = GD.RandRange(MinMapZ, MaxMapZ);
 
 			Node3D instance = scene.Instantiate<Node3D>();
 
+			if (instance is Item item)
+			{
+				item.Origin = ItemOrigin.Natural;
+			}
+
 			AddChild(instance);
 			instance.GlobalPosition = new Vector3(x, 0.5f, z);
 
-			instance.Call(methodName, GetRandomEntry(table));
+			if (instance is Item spawnedItem)
+			{
+				spawnedItem.SetItem(entryId);
+			}
+			else if (instance is ItemSource spawnedSource && !spawnedSource.SetSource(entryId))
+			{
+				spawnedSource.RemoveFromGroup("item_source");
+				spawnedSource.QueueFree();
+			}
 		}
+	}
+
+	private static Dictionary<string, int> BuildValidTable(Dictionary<string, int> table, string definitionDir)
+	{
+		var valid = new Dictionary<string, int>();
+		foreach (var entry in table)
+		{
+			if (entry.Value <= 0 || string.IsNullOrWhiteSpace(entry.Key))
+			{
+				continue;
+			}
+
+			string path = $"{definitionDir}/{entry.Key}.json";
+			if (!FileAccess.FileExists(path))
+			{
+				GD.PushWarning($"ResourceSpawner: skipping '{entry.Key}' because '{path}' was not found.");
+				continue;
+			}
+
+			valid[entry.Key] = entry.Value;
+		}
+
+		return valid;
 	}
 
 	public void SpawnItems(int count)
 	{
-		Spawn(ItemScene, count, ItemTable, "SetItem", "item scene not found");
+		Spawn(ItemScene, count, ItemTable, "res://assets/items", "item scene not found");
 	}
 
 	public void SpawnResources(int count)
 	{
-		Spawn(ItemSourceScene, count, ResourceTable, "SetSource", "item_source scene not found");
+		Spawn(ItemSourceScene, count, ResourceTable, "res://assets/resources", "item_source scene not found");
 	}
 }

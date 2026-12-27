@@ -91,7 +91,7 @@ public partial class ItemSource : StaticBody3D
 		
 		if (CollisionShape == null)
 		{
-			CollisionShape = new CollisionShape3D { Name = "Shapes" }; 
+			CollisionShape = new CollisionShape3D { Name = "Shape" }; 
 			AddChild(CollisionShape);
 		}
 
@@ -197,8 +197,8 @@ public partial class ItemSource : StaticBody3D
 	{
 		IsDepleted = true;
 		RespawnTimer = SourceData != null ? Mathf.Max(0, SourceData.RespawnTime) : 0.0f;
-		SpawnDrops();
 		ApplyActiveState();
+		SpawnDrops();
 	}
 
 	private void SpawnDrops()
@@ -229,11 +229,12 @@ public partial class ItemSource : StaticBody3D
 			for (int i = 0; i < amount; i++)
 			{
 				Item droppedItem = ItemScene.Instantiate<Item>();
-				spawnParent.AddChild(droppedItem);
 
 				float offsetX = RNG.RandfRange(-DropScatterRadius, DropScatterRadius);
 				float offsetZ = RNG.RandfRange(-DropScatterRadius, DropScatterRadius);
-
+				
+				droppedItem.Origin = ItemOrigin.Dropped;
+				spawnParent.AddChild(droppedItem);
 				droppedItem.GlobalPosition = GlobalPosition + new Vector3(offsetX, DropSpawnHeight, offsetZ);
 				droppedItem.SetItem(drop.ItemId);
 			}
@@ -451,7 +452,7 @@ public partial class ItemSource : StaticBody3D
 
 	public (Vector3 position, string sourceId) GetItemSourceObject()
 	{
-		return (GlobalPosition, SourceData.Id);
+		return (GlobalPosition, SourceData?.Id ?? SourceId);
 	}
 
 	public float GetRespawnTimer()
@@ -461,6 +462,12 @@ public partial class ItemSource : StaticBody3D
 
 	public void ApplyState(int currentHealth, bool isDepleted, float respawnTimer)
 	{
+		if (isDepleted && SourceData != null && SourceData.RespawnTime > 0 && respawnTimer <= 0.0f)
+		{
+			Respawn();
+			return;
+		}
+
 		CurrentHealth = Mathf.Clamp(currentHealth, 0, MaxHealth);
 		IsDepleted = isDepleted;
 		RespawnTimer = Mathf.Max(0.0f, respawnTimer);

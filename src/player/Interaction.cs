@@ -1,4 +1,3 @@
-// Target file: res://src/player/Interaction.cs
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -87,7 +86,7 @@ public sealed class ItemInteractionHandler : IInteractionHandler
 
 	public bool CanInteract(Node target, InteractionContext Context)
 	{
-		if (target is not Item item || !GodotObject.IsInstanceValid(item))
+		if (target is not Item item || !GodotObject.IsInstanceValid(item) || item.IsPickedUp)
 		{
 			return false;
 		}
@@ -404,8 +403,9 @@ public partial class Interaction : Node
 		for (int i = 0; i < count; i++)
 		{
 			Item instance = ItemScene.Instantiate<Item>();
+			instance.Origin = ItemOrigin.Dropped;
 			spawnParent.AddChild(instance);
-			instance.GlobalPosition = spawnPos; 
+			instance.GlobalPosition = spawnPos;
 			instance.SetItem(itemData.Id);
 
 			if (SaveRules.IsSpecialCategory(itemData.Category))

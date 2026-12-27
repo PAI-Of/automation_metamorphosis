@@ -129,12 +129,20 @@ public partial class SaveSystem : Node
 
 		foreach (Node node in GetTree().GetNodesInGroup("item"))
 		{
-			if (node is not Item item)
+			if (node is not Item item || item.IsQueuedForDeletion())
+				continue;
+
+			// Dropped items that were already picked up are about to be freed; don't re-save them.
+			if (item.IsPickedUp && item.Origin == ItemOrigin.Dropped)
 				continue;
 
 			(Vector3 position, string type) = item.GetItemObject();
 			if (string.IsNullOrWhiteSpace(type))
 				continue;
+
+			string origin = SaveRules.OriginToString(item.Origin);
+			bool isPickedUp = item.Origin == ItemOrigin.Natural && item.IsPickedUp;
+			float respawnTimer = isPickedUp ? item.GetRespawnTimer() : 0.0f;
 
 			ItemFormat def = item.GetItem();
 			if (def != null && SaveRules.IsSpecialCategory(def.Category))
@@ -143,6 +151,9 @@ public partial class SaveSystem : Node
 				{
 					Id = type,
 					Position = SaveRules.ToPosArray(position),
+					Origin = origin,
+					IsPickedUp = isPickedUp,
+					RespawnTimer = respawnTimer,
 					Data = new SpecialItemData
 					{
 						Durability = def.Durability,
@@ -152,9 +163,13 @@ public partial class SaveSystem : Node
 			}
 			else
 			{
-				file.Items.Add(new ItemEntryData{
+				file.Items.Add(new ItemEntryData
+				{
 					Id = type,
-					Position = SaveRules.ToPosArray(position)
+					Position = SaveRules.ToPosArray(position),
+					Origin = origin,
+					IsPickedUp = isPickedUp,
+					RespawnTimer = respawnTimer
 				});
 			}
 		}
@@ -220,7 +235,7 @@ public partial class SaveSystem : Node
 
 		foreach (Node node in GetTree().GetNodesInGroup("item_source"))
 		{
-			if (node is not ItemSource source || string.IsNullOrWhiteSpace(source.SourceId))
+			if (node is not ItemSource source || source.IsQueuedForDeletion() || string.IsNullOrWhiteSpace(source.SourceId))
 				continue;
 			(Vector3 position, _) = source.GetItemSourceObject();
 			file.Sources.Add(new SourceEntryData
@@ -351,7 +366,8 @@ public partial class SaveSystem : Node
 					Item instance = itemScene.Instantiate<Item>();
 					spawnParent.AddChild(instance);
 					instance.GlobalPosition = SaveRules.ToVector3(entry.Position, instance.GlobalPosition);
-					instance.SetItem(entry.Id);
+					instance.SetItem(entry.Id, snapToGround: false);
+					instance.ApplyOriginState(SaveRules.ParseOrigin(entry.Origin), entry.IsPickedUp, entry.RespawnTimer);
 				}
 
 				foreach (SpecialItemEntryData entry in itemsFile.SpecialItems ?? new List<SpecialItemEntryData>())
@@ -362,8 +378,9 @@ public partial class SaveSystem : Node
 					Item instance = itemScene.Instantiate<Item>();
 					spawnParent.AddChild(instance);
 					instance.GlobalPosition = SaveRules.ToVector3(entry.Position, instance.GlobalPosition);
-					instance.SetItem(entry.Id);
+					instance.SetItem(entry.Id, snapToGround: false);
 					instance.ApplySpecialData(entry.Data);
+					instance.ApplyOriginState(SaveRules.ParseOrigin(entry.Origin), entry.IsPickedUp, entry.RespawnTimer);
 				}
 			}
 		}

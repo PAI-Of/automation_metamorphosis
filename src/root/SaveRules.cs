@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 public partial class SaveRules : Node
 {
-	public const string WorldVersion = "004";
+	public const string WorldVersion = "005";
 	public static readonly HashSet<string> SpecialCategories = new(StringComparer.OrdinalIgnoreCase)
 	{
 		"armor", 
@@ -20,6 +20,17 @@ public partial class SaveRules : Node
 			return fallback;
 
 		return new Vector3(arr[0], arr[1], arr[2]);
+	}
+
+	public static string OriginToString(ItemOrigin origin)
+	{
+		return origin == ItemOrigin.Dropped ? "dropped" : "natural";
+	}
+
+	public static ItemOrigin ParseOrigin(string value)
+	{
+		return string.Equals(value?.Trim(), "dropped", StringComparison.OrdinalIgnoreCase)
+			? ItemOrigin.Dropped : ItemOrigin.Natural;
 	}
 
 	public static bool IsSpecialCategory(string category)
@@ -44,12 +55,20 @@ public class ItemEntryData
 {
 	[JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
 	[JsonPropertyName("position")] public float[] Position { get; set; } = new float[3];
+
+	[JsonPropertyName("origin")] public string Origin { get; set; } = "natural";
+	[JsonPropertyName("is_picked_up")] public bool IsPickedUp { get; set; }
+	[JsonPropertyName("respawn_timer")] public float RespawnTimer { get; set; }
+
 }
 
 public class SpecialItemEntryData
 {
 	[JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
 	[JsonPropertyName("position")] public float[] Position { get; set; } = new float[3];
+	[JsonPropertyName("origin")] public string Origin { get; set; } = "natural";
+	[JsonPropertyName("is_picked_up")] public bool IsPickedUp { get; set; }
+	[JsonPropertyName("respawn_timer")] public float RespawnTimer { get; set; }
 	[JsonPropertyName("data")] public SpecialItemData Data { get; set; } = new();
 }
 

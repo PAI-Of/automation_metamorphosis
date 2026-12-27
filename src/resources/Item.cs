@@ -1,12 +1,13 @@
 using Godot;
 using System.Text.Json;
 
-/*
-- GetItem(); (no inputs)
-	- returns item metadata (ItemFormat, including Name/Id)
-- Pickup(); (no inputs)
-	- queue_free() and returns itemId
-*/
+
+public enum ItemOrigin
+{
+	Natural,
+	Dropped
+}
+
 public partial class Item : Node3D
 {
 	private const float RayStartHeight = 50f;
@@ -14,21 +15,47 @@ public partial class Item : Node3D
 	private const int MaxGroundSnapAttempts = 5;
 
 	[Export] public string ItemId { get; set; } = string.Empty;
+	[Export] public ItemOrigin Origin { get; set; } = ItemOrigin.Natural;
+	[Export] public float RespawnTimeSeconds { get; set; } = 120.0f;
+
 
 	private Node3D MeshInstance;
 	private ItemFormat ItemData;
 	private bool PendingGroundSnap;
 	private int GroundSnapAttempts;
-	private bool IsPickedUp;
+	public bool IsPickedUp { get; private set; }
+	private CollisionShape3D InteractionShape; 
+	private float RespawnTimer;
 
 	public override void _Ready()
 	{
 		SetPhysicsProcess(false);
+		SetProcess(false);
 		AddToGroup("item");
+
+		InteractionShape = GetNodeOrNull<CollisionShape3D>("Interface/Shape");
 
 		if (!string.IsNullOrEmpty(ItemId) && ItemData == null)
 		{
 			SetItem(ItemId);
+		} else
+		{
+			ApplyActiveState();
+		}
+	}
+
+	public override void _Process(double delta)
+	{
+		if (Origin != ItemOrigin.Natural || !IsPickedUp)
+		{
+			SetProcess(false);
+			return;
+		}
+
+		RespawnTimer -= (float)delta;
+		if (RespawnTimer <= 0.0f)
+		{
+			Respawn();
 		}
 	}
 
@@ -48,31 +75,40 @@ public partial class Item : Node3D
 		}
 	}
 
-	public void SetItem(string itemName)
+	public void SetItem(string itemName, bool snapToGround = true)
 	{
 		ItemId = itemName;
 		ItemData = LoadItemData(itemName, out string meshPath);
+
+		if (MeshInstance != null && IsInstanceValid(MeshInstance))
+		{
+			MeshInstance.QueueFree();
+			MeshInstance = null;
+		}
+
 		if (string.IsNullOrEmpty(meshPath))
 		{
+			PendingGroundSnap = false;
+			SetPhysicsProcess(false);
+			ApplyActiveState();
 			return;
 		}
 
 		PackedScene meshScene = GD.Load<PackedScene>(meshPath);
 		if (meshScene == null)
 		{
+			PendingGroundSnap = false;
+			SetPhysicsProcess(false);
+			ApplyActiveState();
 			return;
-		}
-
-		if (MeshInstance != null && IsInstanceValid(MeshInstance))
-		{
-			MeshInstance.QueueFree();
 		}
 
 		MeshInstance = meshScene.Instantiate<Node3D>();
 		AddChild(MeshInstance);
 		MeshInstance.Position = Vector3.Zero;
+		ApplyActiveState();
 
-		if (!SnapToGround())
+		if (snapToGround && !SnapToGround())
 		{
 			PendingGroundSnap = true;
 			GroundSnapAttempts = 0;
@@ -110,8 +146,72 @@ public partial class Item : Node3D
 
 		IsPickedUp = true;
 		string id = ItemData?.Id ?? ItemId;
-		QueueFree();
+
+		if (Origin == ItemOrigin.Dropped)
+		{
+			QueueFree();
+		}else
+		{
+			RespawnTimer = Mathf.Max(0.0f, RespawnTimeSeconds);
+			ApplyActiveState();
+			SetProcess(RespawnTimer > 0.0f);
+		}
+
 		return id;
+	}
+
+	public void Respawn()
+	{
+		IsPickedUp = false;
+		RespawnTimer = 0.0f;
+		ApplyActiveState();
+		SetProcess(false);
+	}
+
+	public float GetRespawnTimer()
+	{
+		return RespawnTimer;
+	}
+
+	public void ApplyOriginState(ItemOrigin origin, bool isPickedUp, float respawnTimer)
+	{
+		Origin = origin;
+
+		if (origin == ItemOrigin.Natural && isPickedUp)
+		{
+			float remaining = Mathf.Max(0.0f, respawnTimer);
+			if (remaining <= 0.0f && RespawnTimeSeconds > 0.0f)
+			{
+				Respawn();
+				return;
+			}
+
+			IsPickedUp = true;
+			RespawnTimer = remaining;
+			ApplyActiveState();
+			SetProcess(RespawnTimer > 0.0f);
+			return;
+		}
+
+		IsPickedUp = false;
+		RespawnTimer = 0.0f;
+		ApplyActiveState();
+		SetProcess(false);
+	}
+
+	public void ApplyActiveState()
+	{
+		bool active = !IsPickedUp;
+
+		if (MeshInstance != null && IsInstanceValid(MeshInstance))
+		{
+			MeshInstance.Visible = active;
+		}
+
+		if (InteractionShape != null && IsInstanceValid(InteractionShape))
+		{
+			InteractionShape.SetDeferred(CollisionShape3D.PropertyName.Disabled, !active);
+		}
 	}
 
 	private bool SnapToGround()
@@ -143,6 +243,33 @@ public partial class Item : Node3D
 		Vector3 To = new Vector3(From.X, From.Y - RayLength, From.Z);
 
 		var Query = PhysicsRayQueryParameters3D.Create(From, To);
+		var Exclude = new Godot.Collections.Array<Rid>();
+
+		SceneTree tree = GetTree();
+		if (tree != null)
+		{
+			foreach (Node node in tree.GetNodesInGroup("item_source"))
+			{
+				if (node is CollisionObject3D body)
+				{
+					Exclude.Add(body.GetRid());
+				}
+			}
+
+			foreach (Node node in tree.GetNodesInGroup("player"))
+			{
+				if (node is CollisionObject3D body)
+				{
+					Exclude.Add(body.GetRid());
+				}
+			}
+		}
+
+		if (Exclude.Count > 0)
+		{
+			Query.Exclude = Exclude;
+		}
+
 		var Result = World.DirectSpaceState.IntersectRay(Query);
 
 		if (Result.Count > 0)
