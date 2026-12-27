@@ -1,7 +1,6 @@
 using Godot;
 using System.Text.Json;
 
-
 public enum ItemOrigin
 {
 	Natural,
