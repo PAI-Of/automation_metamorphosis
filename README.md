@@ -33,3 +33,5 @@ Release 2 (v0.2):
 	- Added World Create 
 
 Author: Pawan Yadav
+
+AI Use: debugging and assistance (An AI generated content is verified and modified before adding).
