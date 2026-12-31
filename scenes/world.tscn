@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://comgx4nym2hkh" path="res://src/root/SaveSystem.cs" id="6_i7141"]
 [ext_resource type="Script" uid="uid://04koocmo2cv7" path="res://src/root/SaveRules.cs" id="7_4mrxx"]
 [ext_resource type="Script" uid="uid://btihr6pl70wl7" path="res://src/build/BuildData.cs" id="8_4mrxx"]
+[ext_resource type="Script" uid="uid://deohjfc24c2q" path="res://src/build/Blueprints.cs" id="9_7r4gi"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_nnsk1"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -63,5 +64,10 @@ script = ExtResource("6_i7141")
 [node name="SaveRules" type="Node" parent="Save" unique_id=621670856]
 script = ExtResource("7_4mrxx")
 
-[node name="Build" type="Node" parent="." unique_id=2014113056]
+[node name="Build" type="Node" parent="." unique_id=737151258]
+
+[node name="BuildData" type="Node" parent="Build" unique_id=2014113056]
 script = ExtResource("8_4mrxx")
+
+[node name="Blueprints" type="Node" parent="Build" unique_id=551930479]
+script = ExtResource("9_7r4gi")

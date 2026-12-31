@@ -7,7 +7,6 @@
 [ext_resource type="Script" uid="uid://b3y2f2b6n7v34" path="res://src/player/SurvivalSystem.cs" id="4_tuyoq"]
 [ext_resource type="PackedScene" path="res://scenes/hotbar_ui.tscn" id="5_hotbar"]
 [ext_resource type="FontFile" uid="uid://cj38n8amnaj1v" path="res://assets/fonts/special_elite.ttf" id="5_ur7pv"]
-[ext_resource type="Script" uid="uid://btihr6pl70wl7" path="res://src/build/BuildData.cs" id="5_y4r1p"]
 [ext_resource type="PackedScene" uid="uid://b6jt1m76wf5ap" path="res://scenes/survival_hud.tscn" id="6_fjrip"]
 [ext_resource type="Script" uid="uid://1gbx1th3sggw" path="res://src/player/SurvivalHud.cs" id="7_smehm"]
 
@@ -49,9 +48,6 @@ script = ExtResource("3_int01")
 
 [node name="SurvivalSystem" type="Node" parent="." unique_id=1511060381]
 script = ExtResource("4_tuyoq")
-
-[node name="Build" type="Node" parent="." unique_id=1381506324]
-script = ExtResource("5_y4r1p")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=2070419273]
 
